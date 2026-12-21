@@ -82,7 +82,7 @@ docker compose up -d
 Starts four services:
 
 - **App** (`tma-cloud-app`) - Main application
-- **PostgreSQL** (`tma-cloud-postgres`) - Database
+- **PostgreSQL** (`tma-cloud-postgres`) - Database, PostgreSQL 19
 - **Redis** (`tma-cloud-redis`) - Caching layer
 - **Worker** (`tma-cloud-worker`) - File operations, maintenance, and OnlyOffice saves
 
@@ -134,6 +134,8 @@ The `postgres` service starts with `shared_buffers=512MB`, `work_mem=8MB`, `main
 ### Persistent Data
 
 PostgreSQL and Redis use the `postgres-data` and `redis-data` volumes. File contents are stored in the configured S3-compatible bucket.
+
+PostgreSQL keeps its data in `/var/lib/postgresql/19/docker` inside `postgres-data`: one directory per major version. When an update moves to a new major version, `update.sh` moves the data. See [PostgreSQL Major Versions](/docs/guides/operations/updating#postgresql-major-versions).
 
 ## Building Images
 
