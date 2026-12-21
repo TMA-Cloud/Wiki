@@ -76,15 +76,15 @@ Cancelling an upload stops its request. The server aborts the unfinished upload 
 - If only some files failed, check the `failed` entries returned by `POST /api/files/upload/bulk`
 - Empty subfolders are not created by an upload or a paste, because only files are sent
 
-### Pasted Folder Missing Files (Desktop App)
+### Pasted or Uploaded Folder Missing Files (Desktop App)
 
-These items are left out without a message:
+When the upload finishes, a dialog titled "N items not uploaded" lists what the app left out, grouped by reason. If there was nothing to upload, it opens at once. A folder counts as one item, and nothing inside it is uploaded. **Copy details** copies the whole list.
 
-- **Links:** A symbolic link or a junction inside the folder is not followed, so a link back to a parent folder cannot repeat the tree forever. Copy the target folder itself instead
-- **Subfolders the app may not open:** Give your user access to the folder, then paste it again
-- **Anything past about 50,000 files, or more than 64 levels deep:** Paste the rest in smaller parts
+- **"Links are not followed":** A symbolic link or a junction inside the folder is not followed, so a link back to a parent folder cannot repeat the tree forever. Copy the target folder itself instead
+- **"The folder could not be opened" or "The file could not be read":** The system's own reason follows. If access is denied, give your user access, then upload it again
+- **"One upload takes up to 50000 files" or "Folders more than 64 levels deep are not uploaded":** Upload the listed items in smaller parts. "(whole folder)" after a name means nothing in that folder was uploaded
 
-A file that is found but fails to upload, for example a workbook that Excel has open, is listed with its reason in the upload-issues dialog. Close the file and paste it again.
+A file that is found but fails to upload, for example a workbook that Excel has open, is listed with its reason in the same dialog. Close the file and paste it again.
 
 ## File Permissions
 

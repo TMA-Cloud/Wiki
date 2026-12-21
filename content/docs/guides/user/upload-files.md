@@ -21,7 +21,7 @@ Learn how to upload and manage files in TMA Cloud.
 - All subfolders and files under it are uploaded, and the folder structure is recreated under the current folder
 - If the current folder already holds a folder with the same name, in any letter case, the files go into that folder instead of a second one. The same applies to every subfolder
 - Empty subfolders are not created, because only files are uploaded
-- In the desktop app, one upload takes about 50,000 files and 64 levels of subfolders. Anything past that, links, and items the app cannot read are left out without a message
+- In the desktop app, one upload takes up to 50,000 files and 64 levels of subfolders. Anything past that, links inside the folder, and items the app cannot read are left out. The Upload dialog says how many before you upload, and a dialog lists them with the reason when the upload finishes. See [Pasted or Uploaded Folder Missing Files](/docs/debugging/upload-issues#pasted-or-uploaded-folder-missing-files-desktop-app)
 
 ### Drag and Drop
 
@@ -63,7 +63,7 @@ The check covers the items loaded in the open folder. In a very large folder, a 
 - Three uploads run at a time; the rest wait in the queue
 - Each running or waiting transfer has a **Cancel** button, and while any upload or download is running the panel's heading has **Cancel all**, which stops every one of them at once (work the server does keeps going)
 - A failed upload stays in the list with the reason below its name (hover to see all of a long reason), and the other files still upload
-- When a batch finishes with failures, a dialog lists the files that were not uploaded, grouped by reason (up to 50 names per reason). **Copy details** copies every file and its reason. Uploads you cancelled are not listed
+- When a batch finishes with failures or left-out items, a dialog lists what was not uploaded, grouped by reason (up to 50 names per reason). **Copy details** copies every name and its reason. Uploads you cancelled are not listed
 - Files that finished before a cancel stay in the folder
 - The same panel shows work the server does for you, with a moving bar until it finishes: moving to the trash, restoring, deleting forever, emptying the trash, copying and moving
 
