@@ -86,6 +86,8 @@ When the upload finishes, a dialog titled "N items not uploaded" lists what the 
 
 A file that is found but fails to upload, for example a workbook that Excel has open, is listed with its reason in the same dialog. Close the file and paste it again.
 
+The web app opens the same dialog for files the browser cannot read, for example one that was moved or deleted after you chose it.
+
 ## File Permissions
 
 ### Permission Denied

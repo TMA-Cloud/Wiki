@@ -843,7 +843,7 @@ The job must belong to the authenticated account. A missing job or a job owned b
 }
 ```
 
-`ids` is present for copy jobs. A failed or cancelled job returns `500`. An invalid job ID returns `400`.
+`ids` is present for copy jobs. A job that was refused returns the reason with its own status, for example `413` with `STORAGE_LIMIT_EXCEEDED` for a copy that would pass the storage limit. Any other failed or cancelled job returns `500`. An invalid job ID returns `400`.
 
 ## Download File
 

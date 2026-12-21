@@ -21,7 +21,7 @@ Learn how to upload and manage files in TMA Cloud.
 - All subfolders and files under it are uploaded, and the folder structure is recreated under the current folder
 - If the current folder already holds a folder with the same name, in any letter case, the files go into that folder instead of a second one. The same applies to every subfolder
 - Empty subfolders are not created, because only files are uploaded
-- In the desktop app, one upload takes up to 50,000 files and 64 levels of subfolders. Anything past that, links inside the folder, and items the app cannot read are left out. The Upload dialog says how many before you upload, and a dialog lists them with the reason when the upload finishes. See [Pasted or Uploaded Folder Missing Files](/docs/debugging/upload-issues#pasted-or-uploaded-folder-missing-files-desktop-app)
+- In the desktop app, one upload takes up to 50,000 files and 64 levels of subfolders. Anything past that, links inside the folder, and items the app cannot read are left out. The Upload dialog says how many before you upload, and a dialog lists them with the reason when the upload finishes. The web app does the same for files the browser cannot read. See [Pasted or Uploaded Folder Missing Files](/docs/debugging/upload-issues#pasted-or-uploaded-folder-missing-files-desktop-app)
 
 ### Drag and Drop
 
