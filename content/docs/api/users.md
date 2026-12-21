@@ -875,6 +875,8 @@ Queue a read-only storage/database scan on the background worker. Nothing is del
 }
 ```
 
+If the scan cannot be queued, the endpoint returns `503` with `JOB_NOT_QUEUED`.
+
 Poll `GET /api/user/orphans?jobId=<jobId>`. A running job returns `202`; a completed job returns the report below.
 
 **Response:**
@@ -991,6 +993,7 @@ The initial response is `202` with `jobId` and `status`. Poll the same endpoint 
 - `400 Select at least one orphan to delete` - Both arrays empty
 - `403 Only the first user can review orphaned files` - Caller is not the first user
 - `422 Validation failed` - Array over 500 entries, or a non-string entry
+- `503 JOB_NOT_QUEUED` - The deletion could not be queued; send it again
 
 ## Related Topics
 

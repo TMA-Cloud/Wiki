@@ -110,7 +110,7 @@ The S3-compatible bucket is not configured through environment variables. The fi
 
 Force-save runs every five minutes. The standalone worker must be running for scheduled force-save commands.
 
-`ONLYOFFICE_REJECT_UNAUTHORIZED` applies when the app downloads a saved document from the document server. Keep it enabled unless the document server uses a self-signed certificate on a trusted network.
+`ONLYOFFICE_REJECT_UNAUTHORIZED` applies when the app downloads a saved document from the document server and when the worker sends it force-save commands. Set it for both processes. Keep it enabled unless the document server uses a self-signed certificate on a trusted network.
 
 ## Logging Configuration
 

@@ -89,7 +89,7 @@ Anyone with a link can use these routes without signing in, so this budget is th
 
 ## Rate Limit Headers
 
-A `429` from the General API Limiter or from `POST /api/login` carries these headers. The other limiters answer without them:
+A `429` from any limiter that counts requests in a window carries these headers. The SSE connection limiter and the backup-code cooldown answer without them:
 
 - `RateLimit-Limit`: The number of requests the window allows
 - `RateLimit-Remaining`: Always `0`
@@ -126,7 +126,7 @@ A regeneration request therefore hits `429` for either of two reasons: the 3-per
 
 ## Handling a 429
 
-- Wait for the number of seconds in `Retry-After` before trying again. Without that header, wait for the limit's window to pass
+- Wait for the number of seconds in `Retry-After` before trying again. Without that header, wait for `retryAfterMs` (the backup-code cooldown) or close an event stream (the SSE connection limiter)
 - Upload and download many files with the bulk endpoints, and send several `ids` in one move, copy, delete or share request instead of one request per file
 
 ## Related Topics

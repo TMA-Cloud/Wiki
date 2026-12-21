@@ -49,10 +49,11 @@ Failed sign-ins, missing two-factor codes, expired sessions and permission denia
 
 ## System
 
-| Code                 | Status | When                                                                      |
-| -------------------- | ------ | ------------------------------------------------------------------------- |
-| `INTERNAL_ERROR`     | 500    | An unexpected failure. The full error is in the server log, not the reply |
-| `FRONTEND_NOT_BUILT` | 404    | A non-API route was requested but the web app build is missing            |
+| Code                 | Status | When                                                                                                                              |
+| -------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `JOB_NOT_QUEUED`     | 503    | The background job for a copy, delete, restore or orphan request could not be queued. No work was started; send the request again |
+| `INTERNAL_ERROR`     | 500    | An unexpected failure. The full error is in the server log, not the reply                                                         |
+| `FRONTEND_NOT_BUILT` | 404    | A non-API route was requested but the web app build is missing                                                                    |
 
 ## Validation Errors
 

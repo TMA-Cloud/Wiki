@@ -82,7 +82,7 @@ When the Document Server reports a saved document, the server downloads it from 
 **If force-save jobs fail:**
 
 1. Check the OnlyOffice URL is correct and reachable from the worker
-2. If OnlyOffice uses HTTPS with a self-signed certificate, give the Document Server a trusted certificate. `ONLYOFFICE_REJECT_UNAUTHORIZED=false` makes the app accept it only when it downloads saved documents, not for force-save commands
+2. If OnlyOffice uses HTTPS with a self-signed certificate, give the Document Server a trusted certificate, or set `ONLYOFFICE_REJECT_UNAUTHORIZED=false` in `.env` and restart the app and the worker
 3. Check the Document Server container logs
 
 **If forcesave commands return non-200:**

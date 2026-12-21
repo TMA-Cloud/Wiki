@@ -408,7 +408,7 @@ Copy files and/or folders to a different location.
 }
 ```
 
-Copy always returns `202`. The `account-file-operations` worker copies the tree and publishes the normal file events after completion. If the job cannot be queued, the endpoint returns `500`.
+Copy always returns `202`. The `account-file-operations` worker copies the tree and publishes the normal file events after completion. If the job cannot be queued, the endpoint returns `503` with `JOB_NOT_QUEUED`.
 
 **Name conflicts:** Each copied file or folder at the top of the selection gets a unique name in the target folder when its name is already taken by an item of the same type, such as `document (1).pdf` or `Photos (1)`. Names are compared without regard to case. Items inside a copied folder keep their names.
 
@@ -698,7 +698,7 @@ Move one or more files/folders to the trash.
 
 **Progress streaming:** With an `Accept: application/x-ndjson` request header, progress is streamed line by line. See [Progress Streaming](#progress-streaming).
 
-If the selected roots contain more than 1,000 items, Move to Trash returns `202` with `queued: true` and a `jobId`; the `account-file-operations` worker completes it.
+If the selected roots contain more than 1,000 items, Move to Trash returns `202` with `queued: true` and a `jobId`; the `account-file-operations` worker completes it. If the job cannot be queued, the endpoint returns `503` with `JOB_NOT_QUEUED`.
 
 ## Get Trash
 
@@ -763,7 +763,7 @@ Restore one or more files/folders from the trash.
 
 If none of the IDs is in the account, the endpoint returns `404 No files found in trash to restore`.
 
-If the selected roots contain more than 1,000 items, Restore returns `202` with `queued: true` and a `jobId`; the `account-file-operations` worker completes it.
+If the selected roots contain more than 1,000 items, Restore returns `202` with `queued: true` and a `jobId`; the `account-file-operations` worker completes it. If the job cannot be queued, the endpoint returns `503` with `JOB_NOT_QUEUED`.
 
 ## Permanent Delete
 
@@ -793,7 +793,7 @@ Permanently delete one or more files/folders from the trash. This action is irre
 }
 ```
 
-Permanent Delete always returns `202`. The `account-file-operations` worker deletes storage objects and database rows in batches. If the job cannot be queued, the endpoint returns `500`.
+Permanent Delete always returns `202`. The `account-file-operations` worker deletes storage objects and database rows in batches. If the job cannot be queued, the endpoint returns `503` with `JOB_NOT_QUEUED`.
 
 ## Empty Trash
 
@@ -811,7 +811,7 @@ Permanently delete all files and folders in the trash.
 }
 ```
 
-The `account-file-operations` worker deletes storage objects and database rows in batches. If the job cannot be queued, this endpoint returns `500`. If trash is already empty, it returns `{"message": "Trash is already empty"}`.
+The `account-file-operations` worker deletes storage objects and database rows in batches. If the job cannot be queued, this endpoint returns `503` with `JOB_NOT_QUEUED`. If trash is already empty, it returns `{"message": "Trash is already empty"}`.
 
 ## Get Background File Job
 

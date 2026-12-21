@@ -49,7 +49,7 @@ Validation errors (HTTP status `422`) carry a `details` array that names the fie
 - `422 Unprocessable Entity`: A field is missing or not allowed, or the body is not valid JSON (then the field in `details` is `body`).
 - `429 Too Many Requests`: A rate limit was reached. See [Rate Limits](/docs/reference/rate-limits).
 - `500 Internal Server Error`: An unexpected condition was encountered on the server.
-- `503 Service Unavailable`: The server is not ready to handle the request. File content requests return `503` with `STORAGE_NOT_CONFIGURED` until a bucket is saved in **Settings** → **Storage**.
+- `503 Service Unavailable`: The server is not ready to handle the request. File content requests return `503` with `STORAGE_NOT_CONFIGURED` until a bucket is saved in **Settings** → **Storage**. A request whose background job cannot be queued returns `503` with `JOB_NOT_QUEUED`; no work was started, so send it again.
 
 ### Desktop-Only Instances
 
