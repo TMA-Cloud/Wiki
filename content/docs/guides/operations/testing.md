@@ -93,10 +93,11 @@ cargo xtask demo
 ```
 
 Starts a complete local instance with sample data, for trying the interface by hand or
-letting an AI agent drive it in a browser. Needs Docker. It starts PostgreSQL, Redis and
+letting an AI agent drive it. Needs Docker. It starts PostgreSQL, Redis and
 a RustFS bucket from `docker-compose.demo.yml` (ports 55432, 56379 and 59000 on
 127.0.0.1), builds the web app with Trunk if `apps/tma-cloud-web/dist` is missing, runs
-the server from the checkout at `http://localhost:3100`, and fills it through the API.
+the server from the checkout at `http://127.0.0.1:3100`, and fills it through the API.
+The server listens on 127.0.0.1 only (`LISTEN_ADDRESS`), so no firewall asks about it.
 The server keeps running until it is stopped.
 
 Every account uses the password `demo-password`:
@@ -124,11 +125,28 @@ When the run was ended another way (a killed terminal or background task),
 | `--seed-only` | Seed a demo server that is already running, then exit                |
 | `--desktop`   | Also open the desktop app, signed in as Alex                         |
 | `down`        | `cargo xtask demo down`: stop the demo and delete everything it made |
+| `ui ...`      | Drive the desktop app from a shell (see below)                       |
 
 With `--desktop`, the desktop app opens as "TMA Cloud Demo": its own window, settings,
 saved sign-in and Cloud Drive folder (`TMA Cloud Demo` in the home folder), so it runs
 beside an installed copy without changing it, and it never updates itself. The
 `TMA_CLOUD_DEMO` variable (the server URL) turns this profile on.
+
+The demo app also takes commands from `cargo xtask demo ui`, so an agent can test it
+from a shell without controlling the screen:
+
+| Command                         | What it does                                            |
+| ------------------------------- | ------------------------------------------------------- |
+| `screenshot [FILE]`             | Save the window as a PNG (`target/demo-screenshot.png`) |
+| `click X Y [right\|double]`     | Click at pixels of the last screenshot                  |
+| `move X Y`                      | Move the pointer, for hover states                      |
+| `type TEXT`                     | Type into the focused field                             |
+| `key [ctrl+\|shift+\|alt+]NAME` | Press a key, such as `Enter`, `Escape`, `Tab`, `ctrl+a` |
+| `scroll DX DY`                  | Scroll by pixels; a positive `DY` scrolls down          |
+| `wait MS`                       | Wait, for the app to load something                     |
+
+The app takes them on 127.0.0.1, on the port after the server's (3101), and only with
+the token the run wrote to `target/demo.control`. Only the demo profile listens.
 
 ## End-to-end Setup
 

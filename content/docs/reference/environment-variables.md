@@ -7,12 +7,13 @@ Complete reference for all environment variables in TMA Cloud.
 
 ## Application Configuration
 
-| Variable       | Required         | Default       | Description                   |
-| -------------- | ---------------- | ------------- | ----------------------------- |
-| `APP_ENV`      | No               | `development` | `production` or `development` |
-| `PORT`         | No               | `3000`        | App is served on              |
-| `BACKEND_URL`  | Yes (OnlyOffice) | -             | Public backend URL            |
-| `WEB_DIST_DIR` | No               | auto-detected | Folder with the built web app |
+| Variable         | Required         | Default       | Description                     |
+| ---------------- | ---------------- | ------------- | ------------------------------- |
+| `APP_ENV`        | No               | `development` | `production` or `development`   |
+| `PORT`           | No               | `3000`        | App is served on                |
+| `LISTEN_ADDRESS` | No               | every address | The one IP address to listen on |
+| `BACKEND_URL`    | Yes (OnlyOffice) | -             | Public backend URL              |
+| `WEB_DIST_DIR`   | No               | auto-detected | Folder with the built web app   |
 
 **`APP_ENV`:** `production` turns on secure cookies and refuses development-only keys. `update.sh` renames an older `NODE_ENV` line in `.env` to `APP_ENV`.
 
@@ -21,6 +22,8 @@ Complete reference for all environment variables in TMA Cloud.
 **`PORT`:** Without Docker, the API listens on this port. With Docker Compose, it is the host port: `compose.yml` publishes `${PORT}:3000` and sets `PORT=3000` inside the container, so the app always listens on 3000, the port the image exposes and its health check uses. With `docker run`, map the port instead: `-p 8080:3000`.
 
 The server listens on every address, IPv6 and IPv4 alike, so a client that tries IPv6 first (Windows does for `localhost`, and anyone does for a name with an IPv6 address) connects at once instead of waiting to fall back. This includes containers with IPv6 turned off. Only on a kernel without IPv6 at all does it listen on IPv4 alone; the startup log says which.
+
+**`LISTEN_ADDRESS`:** Listen on this one IP address instead, such as `127.0.0.1` when a reverse proxy on the same machine is the only client. It takes an IP address, not a host name: a value that is not one stops the server at startup rather than have it listen on every address. Inside the Docker image, leave it unset; Compose decides what is published.
 
 **`BACKEND_URL`:** The URL users and the OnlyOffice document server use to reach the app, including the port if it is not 80 or 443. OnlyOffice downloads files and sends saves to this URL, so set it to the public address behind a reverse proxy. It does not change the port the app listens on.
 
