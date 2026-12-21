@@ -1,6 +1,6 @@
 ---
 title: 'Appearance'
-description: 'Choose light or dark, and make text larger or smaller.'
+description: 'Choose light or dark, and make text larger or smaller, and reduce motion.'
 ---
 
 **Settings** → **Appearance** sets how TMA Cloud looks on this device. It is the same in
@@ -21,11 +21,18 @@ look. The sun or moon button in the header switches between light and dark too.
 | **Larger**  | 130%                       |
 
 Text, icons and spacing grow or shrink together, the way a browser zooms a page, so
-nothing overlaps or is cut off. The change shows at once. The line under the choices is
+nothing overlaps or is cut off. The change shows at once. The last line of the card is
 a sample of a file name, with the letters and digits that are easiest to mix up.
 
 Each device remembers its own choice: the desktop app for that computer, the web app
 for that browser.
+
+## Reduce Motion
+
+With **Reduce motion** on, menus, dialogs, switches and notices appear in place instead
+of sliding or growing. Colours still fade. It is also on while your system asks for less
+motion: in a browser that passes on the system's setting, and in the desktop app on
+Windows when **Animation effects** is off.
 
 ## The Font
 
