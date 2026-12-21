@@ -46,10 +46,10 @@ The first user sets the window under **Settings** → **Administration** → **S
 
 - View every valid session with device, IP, creation time, and last activity
 - Refresh the list without its two-minute cache to read the latest reported IPs
-- See **Online** only when a visible page or desktop window sent a session heartbeat in the last three minutes; hidden pages pause heartbeats, and recent request activity alone does not count
+- See **Online** only when a signed-in tab or desktop app sent a session heartbeat in the last three minutes; recent request activity alone does not count
 - Sign out individual devices
 - Logout from all devices
-- Browser and desktop clients report presence every two minutes while signed in
+- Browser tabs report presence every two minutes and the desktop app every minute while signed in
 
 ## Security Features
 
