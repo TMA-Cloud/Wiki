@@ -97,7 +97,7 @@ letting an AI agent drive it in a browser. Needs Docker. It starts PostgreSQL, R
 a RustFS bucket from `docker-compose.demo.yml` (ports 55432, 56379 and 59000 on
 127.0.0.1), builds the web app with Trunk if `apps/tma-cloud-web/dist` is missing, runs
 the server from the checkout at `http://localhost:3100`, and fills it through the API.
-The server keeps running until Ctrl+C.
+The server keeps running until it is stopped.
 
 Every account uses the password `demo-password`:
 
@@ -112,16 +112,18 @@ Alex's files cover documents, a spreadsheet, code, pictures and nested folders, 
 starred items, a shared folder and a file in the trash. Storage is set in Settings >
 Storage, sign-up is open, and the upload limit is 2 GB.
 
-| Option        | What it does                                                     |
-| ------------- | ---------------------------------------------------------------- |
-| `--reset`     | Delete the demo data first and seed again                        |
-| `--port N`    | Serve on another port                                            |
-| `--seed-only` | Seed a demo server that is already running, then exit            |
-| `--desktop`   | Also open the desktop app, signed in as Alex                     |
-| `down`        | `cargo xtask demo down`: stop the services and delete their data |
+Every run starts from empty data. Ctrl+C stops the server and the desktop app and
+removes the demo: the desktop demo's Cloud Drive folder, the containers and their data.
+When the run was ended another way (a killed terminal or background task),
+`cargo xtask demo down` does the same, stopping the processes the run started.
 
-Seeding is skipped when Alex already has files, so the data stays as you left it between
-runs.
+| Option        | What it does                                                         |
+| ------------- | -------------------------------------------------------------------- |
+| `--keep`      | Keep the data: do not delete it before the run or after it           |
+| `--port N`    | Serve on another port                                                |
+| `--seed-only` | Seed a demo server that is already running, then exit                |
+| `--desktop`   | Also open the desktop app, signed in as Alex                         |
+| `down`        | `cargo xtask demo down`: stop the demo and delete everything it made |
 
 With `--desktop`, the desktop app opens as "TMA Cloud Demo": its own window, settings,
 saved sign-in and Cloud Drive folder (`TMA Cloud Demo` in the home folder), so it runs
