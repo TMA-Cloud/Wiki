@@ -5,7 +5,7 @@ description: 'Session management endpoints for TMA Cloud.'
 
 Session management endpoints for TMA Cloud.
 
-Session rows older than 30 days are removed by the daily background maintenance job. Token-version checks still invalidate revoked sessions immediately.
+A session ends at once when it is revoked, or when its user signs out everywhere or changes the password. A daily background job (04:20 UTC) then removes the rows of those sessions and of sessions unused for longer than the idle timeout.
 
 ## Get Sessions
 
@@ -13,7 +13,7 @@ Session rows older than 30 days are removed by the daily background maintenance 
 
 Get all active sessions for the authenticated user.
 
-Pass `refreshIp=true` to bypass the two-minute session-list cache. The Settings **Refresh** button uses this option.
+Pass `refreshIp=true` to save the address of this request as the current session's before listing. The Settings **Refresh** button uses this option.
 
 **Response:**
 
@@ -82,6 +82,8 @@ When a session is revoked, its matching presence entries are removed from `clien
   "message": "Session revoked successfully"
 }
 ```
+
+**Errors:** `404 Session not found` when the ID is not one of the user's sessions.
 
 ## Revoke Other Sessions
 

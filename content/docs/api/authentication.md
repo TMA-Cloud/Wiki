@@ -29,17 +29,27 @@ Create a new user account. This endpoint respects the server's signup enabled/di
 
 **Response:**
 
-The user object for the created account.
+The user object for the created account. `permissions` is empty here; [Profile](#profile) returns the full set an owner has.
 
 ```json
 {
   "user": {
     "id": "user_123",
     "email": "user@example.com",
-    "name": "User Name"
+    "name": "User Name",
+    "created_at": "2024-01-01T00:00:00Z",
+    "mfa_enabled": false,
+    "isSubUser": false,
+    "permissions": []
   }
 }
 ```
+
+**Error cases:**
+
+- `403 Signup is currently disabled`
+- `409 Email already in use`
+- `422` - A field breaks one of the rules above.
 
 **Note:** The JWT token is set as an httpOnly cookie named `token`.
 
@@ -76,7 +86,9 @@ The authenticated user's object, including `isSubUser` and the login's `permissi
     "id": "user_123",
     "email": "user@example.com",
     "name": "User Name",
-    "isSubUser": false,
+    "created_at": "2024-01-01T00:00:00Z",
+    "mfa_enabled": false,
+    "isSubUser": true,
     "permissions": ["files.download", "files.upload"]
   }
 }
@@ -108,7 +120,7 @@ Log out the current user by clearing the authentication token cookie.
 }
 ```
 
-**Rate limiting:** General API limit (10,000 per 15 minutes per IP).
+**Rate limiting:** None.
 
 ### POST `/api/logout-all`
 
@@ -153,7 +165,7 @@ This endpoint:
 
 - `oldPassword`: Required. String, 1–128 characters.
 - `newPassword`: Required. String, 8–128 characters and at most 72 bytes in UTF-8. Must be different from `oldPassword`.
-- `mfaCode`: Optional at the schema level, 6–20 characters. Required by the handler when the account has MFA enabled. Accepts a 6-digit TOTP code or an 8-character backup code.
+- `mfaCode`: Required when the account has MFA enabled. A 6-digit TOTP code or an 8-character backup code. Anything else is refused with `401 Invalid MFA code.`
 
 **Response (success):**
 
@@ -178,7 +190,7 @@ On success, all existing sessions and tokens are invalidated. The user must log 
 
 Failed attempts are recorded as `auth.password_change` audit events with a `reason` in the metadata.
 
-**Rate limiting:** Auth rate limit (same as login/signup: 25 attempts per 15 minutes per IP/email).
+**Rate limiting:** 25 attempts per 15 minutes per IP.
 
 ## Profile
 
@@ -193,8 +205,9 @@ Get the current authenticated user's profile, including what this login is allow
   "id": "user_123",
   "email": "user@example.com",
   "name": "User Name",
-  "mfaEnabled": false,
-  "createdAt": "2024-01-01T00:00:00Z",
+  "token_version": 1,
+  "created_at": "2024-01-01T00:00:00Z",
+  "mfa_enabled": false,
   "isSubUser": false,
   "permissions": [
     "files.download",
@@ -213,7 +226,7 @@ Get the current authenticated user's profile, including what this login is allow
 - `isSubUser`: `true` when this login belongs to another account.
 - `permissions`: What this login may do. Owners receive the full set; sub-users receive only what was granted. See [Authorization](/docs/concepts/authorization).
 
-**Rate limiting:** General API limit (30,000 per 15 minutes per user; 10,000 per IP without a session).
+**Rate limiting:** General API limit (30,000 per 15 minutes per user).
 
 ## Multi-Factor Authentication
 
@@ -327,7 +340,7 @@ Regenerate MFA backup codes, which invalidates all existing backup codes. Return
 
 **Error Response (429 Too Many Requests):**
 
-When the cooldown is active or the rate limit is exceeded:
+While the cooldown is active. The rate limit answers without `retryAfterMs`:
 
 ```json
 {
@@ -336,7 +349,7 @@ When the cooldown is active or the rate limit is exceeded:
 }
 ```
 
-**Rate limiting:** 3 attempts per 10 minutes per user.
+**Rate limiting:** 3 attempts per 10 minutes per IP and user.
 
 **Cooldown:** A 5-minute cooldown period is enforced between regeneration attempts.
 

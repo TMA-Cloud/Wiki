@@ -66,7 +66,6 @@ An array of file and folder objects.
     "type": "file",
     "size": 1024,
     "mimeType": "application/pdf",
-    "parentId": "folder_456",
     "starred": false,
     "shared": true,
     "modified": "2024-01-01T00:00:00Z",
@@ -91,7 +90,7 @@ Get file statistics for the current user.
 
 - `totalFiles` — total number of files owned by the user
 - `totalFolders` — total number of folders owned by the user
-- `sharedCount` — number of share links the user has created (not items shared _with_ the user)
+- `sharedCount` — number of shared files and folders. A shared folder counts once, without its contents
 - `starredCount` — number of files/folders the user has starred
 
 ```json
@@ -111,8 +110,8 @@ Search files.
 
 **Query Parameters:**
 
-- `q` or `query` - Search query (required)
-- `limit` - Result limit (optional)
+- `q` or `query` - Search query (required, up to 200 characters). An empty or longer one returns `400 Invalid search query`
+- `limit` - Result limit from 1 to 100 (optional, defaults to 100)
 
 **Response:**
 
@@ -211,7 +210,8 @@ Check whether an upload would fit the storage quota, before sending the file. On
 
 ```json
 {
-  "message": "Storage limit exceeded. Required: 1 GB, available: 500 MB."
+  "message": "Storage limit exceeded. You have used 9.5 GB of 10 GB. 512 MB available.",
+  "error": "STORAGE_LIMIT_EXCEEDED"
 }
 ```
 
@@ -268,7 +268,6 @@ The uploaded file object.
   "type": "file",
   "size": 1024,
   "mimeType": "application/pdf",
-  "parentId": null,
   "modified": "2024-01-01T00:00:00Z"
 }
 ```
@@ -311,7 +310,6 @@ On success, returns a summary object. `files` contains created file records; `fa
       "type": "file",
       "size": 1024,
       "mimeType": "application/pdf",
-      "parentId": null,
       "modified": "2024-01-01T00:00:00Z",
       "clientId": "entry-0"
     },
@@ -321,15 +319,14 @@ On success, returns a summary object. `files` contains created file records; `fa
       "type": "file",
       "size": 2048,
       "mimeType": "image/jpeg",
-      "parentId": null,
       "modified": "2024-01-01T00:00:00Z",
       "clientId": "entry-1"
     }
   ],
   "failed": [
     {
-      "fileName": "bad-file.exe",
-      "error": "Invalid file type",
+      "fileName": "big-file.iso",
+      "error": "File too large",
       "clientId": "entry-2"
     }
   ],
@@ -411,7 +408,7 @@ Copy files and/or folders to a different location.
 }
 ```
 
-Copy always returns `202`. The `account-file-operations` worker copies the tree and publishes the normal file events after completion. If the queue is unavailable, the endpoint returns `503`.
+Copy always returns `202`. The `account-file-operations` worker copies the tree and publishes the normal file events after completion. If the job cannot be queued, the endpoint returns `500`.
 
 **Name conflicts:** Each copied file or folder at the top of the selection gets a unique name in the target folder when its name is already taken by an item of the same type, such as `document (1).pdf` or `Photos (1)`. Names are compared without regard to case. Items inside a copied folder keep their names.
 
@@ -511,7 +508,6 @@ An array of file and folder objects.
     "type": "file",
     "size": 1024,
     "mimeType": "application/pdf",
-    "parentId": "folder_456",
     "starred": true,
     "modified": "2024-01-01T00:00:00Z",
     "accessedAt": "2024-01-02T09:15:00Z"
@@ -538,8 +534,8 @@ Share or unshare files. Creates share links if they don't exist, or removes shar
 **Validation:**
 
 - `ids`: Required. Must be a non-empty array of strings.
-- `shared`: Required. Must be a boolean.
-- `expiry`: Optional. One of `"7d"`, `"30d"`, or `"never"`.
+- `shared`: Optional, `true` when left out. Must be a boolean.
+- `expiry`: Optional. One of `"7d"`, `"30d"`, or `"never"`; `"7d"` when left out. Sharing an item again keeps its link and starts the expiry anew.
 
 When sharing, every ID must be a file or folder in the caller's account that is not in Trash. Otherwise the request returns `404` with `{ "message": "File not found" }` and no link is created for any of the IDs.
 
@@ -712,7 +708,7 @@ List all files and folders currently in the trash.
 
 **Query Parameters:**
 
-- `sortBy` - Sort field (optional)
+- `sortBy` - Sort field (optional, defaults to `deletedAt`)
 - `order` - Sort order (optional)
 - `limit` - Page size from 1 to 500 (optional, defaults to 200)
 - `cursor` - Value from the previous `X-Next-Cursor` response header
@@ -731,7 +727,8 @@ An array of trashed file and folder objects.
     "mimeType": "application/pdf",
     "parentId": "folder_456",
     "starred": false,
-    "modified": "2024-01-01T00:00:00Z"
+    "modified": "2024-01-01T00:00:00Z",
+    "deletedAt": "2024-01-05T08:00:00Z"
   }
 ]
 ```
@@ -764,6 +761,8 @@ Restore one or more files/folders from the trash.
 
 **Progress streaming:** With an `Accept: application/x-ndjson` request header, progress is streamed line by line. See [Progress Streaming](#progress-streaming).
 
+If none of the IDs is in the account, the endpoint returns `404 No files found in trash to restore`.
+
 If the selected roots contain more than 1,000 items, Restore returns `202` with `queued: true` and a `jobId`; the `account-file-operations` worker completes it.
 
 ## Permanent Delete
@@ -794,7 +793,7 @@ Permanently delete one or more files/folders from the trash. This action is irre
 }
 ```
 
-Permanent Delete always returns `202`. The `account-file-operations` worker deletes storage objects and database rows in batches. If the queue is unavailable, the endpoint returns `503`.
+Permanent Delete always returns `202`. The `account-file-operations` worker deletes storage objects and database rows in batches. If the job cannot be queued, the endpoint returns `500`.
 
 ## Empty Trash
 
@@ -812,7 +811,7 @@ Permanently delete all files and folders in the trash.
 }
 ```
 
-The `account-file-operations` worker deletes storage objects and database rows in batches. If the queue is unavailable, this endpoint returns `503` instead of doing the full purge in the web request. If trash is already empty, it returns `{"message": "Trash is already empty"}`.
+The `account-file-operations` worker deletes storage objects and database rows in batches. If the job cannot be queued, this endpoint returns `500`. If trash is already empty, it returns `{"message": "Trash is already empty"}`.
 
 ## Get Background File Job
 
@@ -844,7 +843,7 @@ The job must belong to the authenticated account. A missing job or a job owned b
 }
 ```
 
-`ids` is present for copy jobs. A failed or cancelled job returns `500`. An invalid job ID returns `400`, and an unavailable queue returns `503`.
+`ids` is present for copy jobs. A failed or cancelled job returns `500`. An invalid job ID returns `400`.
 
 ## Download File
 
@@ -907,7 +906,7 @@ Get basic metadata for a single file or folder.
   "id": "folder_123",
   "name": "Reports",
   "type": "folder",
-  "size": null,
+  "size": 1048576,
   "modified": "2024-01-01T00:00:00Z",
   "accessedAt": "2024-01-02T09:15:00Z",
   "parentId": null,
@@ -922,7 +921,7 @@ Get basic metadata for a single file or folder.
 ```
 
 - `size` and `folderInfo.totalSize` are in bytes.
-- For folders, `size` may be `null`; use `folderInfo.totalSize` for the recursive size.
+- For folders, `size` and `folderInfo.totalSize` are the same total of everything inside.
 - `locationPath` names the folders from the top of **My Files** down to the item's parent, and `locationIds` holds their IDs in the same order. Both are empty for an item at the top. **Get info** shows the path as **Location**, and **Show in folder** uses the IDs to open the folder with its full breadcrumb.
 - `accessedAt` is the last read time. Calling this endpoint does not update it.
 - `sharedAt` is when the item joined a share.
@@ -946,6 +945,7 @@ Replace the contents of an existing file. The file ID and name stay the same; si
 
 - `file` - New file content (required). Single file in `multipart/form-data`.
 - `baseVersion` - Optional. The `contentVersion` the client's copy came from. If the file has been saved since (by someone else, or by OnlyOffice), the replace is refused with `409` and nothing changes. Without it the replace always lands, as the web app's deliberate **Replace** does.
+- `lastModifiedTimes` - Optional. The client's original modification time. A value that fails validation is ignored and the file gets the time of the save.
 
 **Validation:**
 
@@ -963,7 +963,6 @@ The updated file object.
   "type": "file",
   "size": 2048,
   "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  "parentId": "folder_456",
   "starred": false,
   "modified": "2024-01-01T12:00:00Z",
   "contentVersion": 4
@@ -975,9 +974,10 @@ Every file object carries `contentVersion`, which every replace and OnlyOffice s
 **Errors:**
 
 - `404` - File not found or not owned by the user
-- `400` - No file in request or invalid file type
+- `400` - No file in the request: `No file uploaded`
+- `413` - The file is larger than the maximum upload size, or would take the account past its storage limit
 - `409` - `baseVersion` is not the file's current `contentVersion`: someone else saved after this copy was opened. The refusal is recorded in the audit log as a failed `file.update` with reason `stale_version`.
-- `409` - Someone else holds the file's [edit lock](#edit-locks): "Name is editing this file". The refusal is recorded in the audit log as a failed `file.update` with reason `locked` and this message as its error.
+- `409` - Someone else holds the file's [edit lock](#edit-locks): "Name is editing this file", or "You are editing this file in the browser" or "You are editing this file on another computer" when it is your own. The refusal is recorded in the audit log as a failed `file.update` with reason `locked` and this message as its error.
 
 ## Folder Changes
 
@@ -1129,7 +1129,27 @@ Download the selection named by a ticket, as a ZIP archive. The browser sends th
 Establish a real-time event stream (Server-Sent Events) for file system changes. Redis carries events between the server and worker processes; without it, the stream gets only the events of the process it is connected to.
 
 **Response:**
-A Server-Sent Events stream.
+A Server-Sent Events stream. The first message is `{"type": "connected", "message": "Connected to file events stream"}`. Each change after it is one message:
+
+```json
+{
+  "type": "file.renamed",
+  "timestamp": "2024-01-01T00:00:00.000Z",
+  "data": {
+    "id": "file_123",
+    "name": "report.pdf",
+    "oldName": "draft.pdf",
+    "type": "file",
+    "parentId": null,
+    "userId": "user_123"
+  }
+}
+```
+
+- `type` is `file.uploaded`, `file.updated`, `file.renamed`, `file.moved`, `file.copied`, `file.starred`, `file.shared`, `file.deleted`, `file.restored`, `file.permanently_deleted` or `folder.created`. The fields of `data` depend on it.
+- A request that changes several items sends one `file.batch` message, whose `data.events` is an array of such messages. An empty array means the client missed some changes and should list again.
+- A comment line (`: keepalive`) arrives every 30 seconds while nothing changes.
+- An account's 21st open stream is refused with `429`.
 
 ## Related Topics
 

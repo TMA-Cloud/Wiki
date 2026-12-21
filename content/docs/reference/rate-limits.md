@@ -15,7 +15,7 @@ Each limiter counts requests per IP address, per user, or both, in a fixed windo
 
 ### Authentication Limiter
 
-- **Limit:** 25 requests per 15 minutes per IP/email combination.
+- **Limit:** 25 requests per 15 minutes per IP/email combination. Changing a password sends no email, so it is limited per IP.
 - **Endpoints:**
   - `POST /api/login`
   - `POST /api/signup`
@@ -39,13 +39,13 @@ The per-account limit applies to anyone who knows the email, so repeated failed 
 - **Not counted:** the live event stream, `GET /api/files/events`. It is one long request with its own cap per user, and cutting it would leave apps unaware of changes.
 - **Refusals are heard:** a refused request's body (an upload's, mostly) is read, up to 32 MB within 30 seconds, before the `429` is sent. A client sends the whole body before it reads the reply, so answering mid-body made it report the server unreachable instead.
 - **Endpoints:**
-  - Public endpoints (e.g. `GET /api/signup-status`).
-  - Authenticated auth and profile endpoints (e.g. `/api/profile`, `/api/sessions`, `/api/sessions/heartbeat`, `/api/sessions/offline`, `/api/mfa/*`, `/api/logout`).
+  - Authenticated auth and profile endpoints (e.g. `/api/profile`, `/api/sessions`, `/api/sessions/heartbeat`, `/api/sessions/offline`, `/api/mfa/*`).
   - All file operation endpoints under `/api/files/`.
   - All user management endpoints under `/api/user/` (including `GET /api/user/signup-status`).
   - All version check endpoints under `/api/version/`.
   - OnlyOffice configuration, viewer, and file-serving endpoints under `/api/onlyoffice/`.
   - All public share link endpoints under `/s/`.
+- **Not limited:** `GET /api/signup-status` and `POST /api/logout`.
 
 ### Public Share Links
 
@@ -54,17 +54,16 @@ There is no share-specific limiter. Routes under `/s/` use the General API Limit
 - **Limit:** 10,000 requests per 15 minutes. Share links are unauthenticated, so the key is the IP address.
 - **Endpoints:** All endpoints under `/s/`.
 
-Because share links are the only routes reachable without a session, this budget is the one most exposed to anonymous traffic. If you publish links widely, put a lower limit in front of `/s/` at your reverse proxy.
+Anyone with a link can use these routes without signing in, so this budget is the one most exposed to anonymous traffic. If you publish links widely, put a lower limit in front of `/s/` at your reverse proxy.
 
 ### Upload Limiter
 
-- **Limit:** 20,000 uploads per 30 minutes per user (or per IP if unauthenticated).
+- **Limit:** 20,000 uploads per 30 minutes per user.
 - **Endpoints:**
   - `POST /api/files/upload`
   - `POST /api/files/upload/bulk`
   - `POST /api/files/upload/check`
   - `POST /api/files/:id/replace`
-  - `POST /api/files/:id/derived`
 
 ### Specialized MFA Limiters
 
@@ -90,7 +89,7 @@ Because share links are the only routes reachable without a session, this budget
 
 ## Rate Limit Headers
 
-A refused (`429`) response carries these headers:
+A `429` from the General API Limiter or from `POST /api/login` carries these headers. The other limiters answer without them:
 
 - `RateLimit-Limit`: The number of requests the window allows
 - `RateLimit-Remaining`: Always `0`
@@ -127,7 +126,7 @@ A regeneration request therefore hits `429` for either of two reasons: the 3-per
 
 ## Handling a 429
 
-- Wait for the number of seconds in `Retry-After` before trying again
+- Wait for the number of seconds in `Retry-After` before trying again. Without that header, wait for the limit's window to pass
 - Upload and download many files with the bulk endpoints, and send several `ids` in one move, copy, delete or share request instead of one request per file
 
 ## Related Topics

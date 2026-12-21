@@ -104,7 +104,7 @@ Extras over the web app:
   clipboard, to paste into Explorer, mail or chat; files copied in Explorer paste in
   (Windows)
 - **Updates:** a newer release downloads and installs itself (Windows, the Linux AppImage and macOS)
-- **One copy at a time:** opening the app again brings the running window forward
+- **One copy at a time (Windows):** opening the app again brings the running window forward
 - **Cloud Drive:** see below
 
 ## Cloud Drive
@@ -140,9 +140,8 @@ private-use character `U+F000` plus its code when a folder is listed, and maps b
 before a create, rename or save. This is the mapping Cygwin, WSL and Syncthing use, so a
 name survives the round trip unchanged.
 
-**Drive permissions.** On Windows, files and folders on the drive report a security
-descriptor granting the signed-in Windows user, `SYSTEM` and the local Administrators
-group but not `Everyone`, so other accounts on a shared machine cannot read the mount.
+**Drive permissions.** On Windows the drive is a folder in the user's profile and has that
+folder's permissions. On Linux and macOS it is owned by the user who runs the app.
 
 **Concurrent saves.** Creating a file or folder is serialized per path, so an app's
 0-byte placeholder and the real content resolve to one file on the server. Saves to
@@ -150,7 +149,7 @@ different paths do not wait for each other.
 
 **Local staging.** On Linux and macOS, reads and writes stage through files in
 `TMA Cloud/drive` in the user's cache folder. Staging files are deleted when their handle
-closes, and any survivors are removed when the drive unmounts. Cloud Files on Windows
+closes, and any left by a crash are removed when the drive next starts, once over an hour old. Cloud Files on Windows
 streams downloads straight into the placeholder and stages nothing.
 
 ## Data Flow

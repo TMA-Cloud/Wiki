@@ -46,8 +46,8 @@ DATABASE_URL=postgresql://user:password@host:5432/tma_cloud_storage?sslmode=requ
 ```
 
 - The scheme is `postgresql://` or `postgres://`. The port defaults to `5432`.
-- Query parameters are libpq parameters, for example `sslmode`, `sslrootcert`, `sslcert`, `sslkey`, `application_name`, `connect_timeout`, and `options`.
-- `sslmode` has its libpq meaning, the same as in `psql` and `pg_dump`: `disable`, `require` (encrypt, do not verify the certificate), `verify-ca` (verify against `sslrootcert`), or `verify-full` (also check the host name). Without `sslmode`, the app connects without TLS.
+- These query parameters are read: `host`, `hostaddr`, `port`, `dbname`, `user`, `password`, `sslmode`, `sslrootcert`, `sslcert`, `sslkey` and `options`. Any other, such as `connect_timeout`, is ignored with a warning in the log. `application_name` is always `tma-cloud`.
+- `sslmode` has its libpq meaning, the same as in `psql` and `pg_dump`: `disable`, `allow`, `prefer` (use TLS when the server offers it), `require` (encrypt, do not verify the certificate), `verify-ca` (verify against `sslrootcert`), or `verify-full` (also check the host name). Without `sslmode`, the app uses `prefer`.
 - Percent-encode characters that have a meaning in a URL when they appear in the user, password, or database name: `@` as `%40`, `:` as `%3A`, `/` as `%2F`, `%` as `%25`.
 - The URL must name a database. The app does not start without `DATABASE_URL`.
 

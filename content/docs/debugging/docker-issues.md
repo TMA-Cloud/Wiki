@@ -27,7 +27,7 @@ Fix containers that do not start, fail their health check or cannot be reached.
 
 `compose.yml` needs `secrets/file_encryption_key` next to it. Run `setup.sh`, or create the file as shown in [Manual Setup](/docs/getting-started/docker#manual-setup).
 
-If the app logs `Cannot read FILE_ENCRYPTION_KEY_FILE (/run/secrets/file_encryption_key): EACCES`, the file is not readable by uid 1001. Run `chmod 444 secrets/file_encryption_key`, or as root `chown 1001:1001` it with mode `0400`.
+If the app logs `Cannot read FILE_ENCRYPTION_KEY_FILE (/run/secrets/file_encryption_key)` with `Permission denied (os error 13)`, the file is not readable by uid 1001. Run `chmod 444 secrets/file_encryption_key`, or as root `chown 1001:1001` it with mode `0400`.
 
 ### "Set either FILE_ENCRYPTION_KEY or FILE_ENCRYPTION_KEY_FILE, not both"
 

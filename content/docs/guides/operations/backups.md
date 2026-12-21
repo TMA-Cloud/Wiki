@@ -56,7 +56,7 @@ The words after `--` are the command and its arguments, for example `bash -s -- 
 - Takes a `--serializable-deferrable` snapshot (consistent read without blocking writes)
 - Verifies the dump with `pg_restore --list` immediately after creation. The dump is written as `<name>.dump.part` and renamed only after this check, so a failed dump leaves no file behind
 - Computes a SHA-256 checksum and writes a `.meta` sidecar file
-- Records per-table row counts at backup time
+- Records each table's estimated row count (from PostgreSQL's statistics) at backup time
 - Auto-prunes its own old backups based on `BACKUP_RETAIN_COUNT` (default 10). The `pre-update-*.dump` files from `update.sh` are not counted or removed
 - Writes dumps with mode `0600` in a `0700` `backups/` directory
 

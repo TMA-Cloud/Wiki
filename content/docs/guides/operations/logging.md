@@ -8,7 +8,7 @@ Log levels, formats and request IDs in TMA Cloud.
 ## Overview
 
 The server writes one log line per event to stdout: plain text by default, or JSON for
-log collectors. Every request gets a request ID that appears on its log lines and in the
+log collectors. Every request gets a request ID that appears on its access log line and in the
 `X-Request-ID` response header.
 
 ## Configuration

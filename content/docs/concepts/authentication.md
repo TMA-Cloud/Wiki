@@ -37,7 +37,7 @@ Sessions expire after a period of **inactivity**, not a fixed period after login
 
 - Tokens are issued for the idle window, 30 days by default
 - While the user is active, the token is re-issued before it runs out, so an active user is not logged out mid-use
-- `sessions.last_activity` is updated on each authenticated request and is what the idle check reads
+- `sessions.last_activity` is what the idle check reads. Requests update it at most every 5 minutes, or at once when the IP address changes
 - After the idle window passes with no requests, the session ends and the user logs in again
 
 The first user sets the window under **Settings** → **Administration** → **Session timeout**, from 1 to 365 days. A change applies to existing sessions without a restart. See [Session Timeout and Recently Opened](/docs/guides/admin/sessions-and-activity).

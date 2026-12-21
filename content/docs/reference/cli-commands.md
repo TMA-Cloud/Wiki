@@ -58,7 +58,7 @@ From the repository root:
 cargo xtask ci
 ```
 
-Run the checks CI runs: formatting (rustfmt and Prettier), the house rules (file size, copied code and duplicate functions, unused dependencies, theme colours), Clippy with warnings as errors, all unit tests, and the WebAssembly build of the web app.
+Run the checks CI runs: formatting (rustfmt and Prettier), the house rules (file size, copied code and duplicate functions, unused dependencies, theme colours), Clippy with warnings as errors, all tests that need no services, and Clippy for the WebAssembly build of the web app.
 
 ```bash
 cargo xtask fmt

@@ -45,11 +45,11 @@ When sharing, you choose one of:
 - **30 days** - link expires after 30 days
 - **No expiration** - link stays active until manually revoked
 
-Re-sharing an already-shared file lets you change the expiry.
+To change the expiry of an active link, stop sharing the item and share it again. That makes a new link; the old one stops working.
 
 ### Expired Links
 
-- Expired links remain visible in the **Shared** section with a red clock icon and **"Link expired"** label
+- Items whose link has expired stay in the **Shared** section, without the link icon, until the cleanup below. Sharing one again renews its link
 - Anyone visiting an expired link sees a "Link expired" page
 - A background job removes expired share links every Sunday at 06:10 UTC
 
@@ -58,11 +58,9 @@ Re-sharing an already-shared file lets you change the expiry.
 ### Viewing Shares
 
 - Go to **"Shared"** section
-- Active links show the green share icon with the remaining time: days, hours, or minutes
-- Links with no expiration show `∞` beside the share icon
-- Expired links show a red clock icon and "Link expired" label
+- Items with an active link have a link icon beside their name. Point at it to see when the item was shared and how long the link lasts
 
-The **Share** dialog of a shared item says how long its link has left, for example "27 days, 19 hours remaining". Open **Get Info** on a shared file or folder to see when it was shared, how much time remains, and the exact expiration time. A link with no expiration shows **Never expires**.
+The **Share** dialog of a shared item says how long its link has left, for example "27 days, 19 hours remaining". Open **Get Info** on a shared file or folder to see how much time remains. A link with no expiration shows **Never expires**.
 
 ### Copying Links
 

@@ -50,18 +50,18 @@ HTTP handlers keep validation, authorization, small metadata-only changes, and r
 
 Schedules use UTC. The worker checks for due schedules every 20 seconds, and each schedule runs once per due minute even with several workers.
 
-| Job                      | Schedule        | What it does                                                     |
-| ------------------------ | --------------- | ---------------------------------------------------------------- |
-| Folder aggregate check   | Sunday at 01:15 | Recomputes stored folder totals and reports how many were wrong  |
-| Trash cleanup            | Daily at 02:00  | Removes files trashed more than 15 days ago                      |
-| Audit log cleanup        | Daily at 03:40  | Removes `audit_log` rows older than 30 days                      |
-| Session cleanup          | Daily at 04:20  | Removes `sessions` rows older than 30 days                       |
-| Operation-result cleanup | Daily at 04:50  | Removes `file_operation_results` rows older than 30 days         |
-| Import-manifest cleanup  | Daily at 05:25  | Removes `bulk_import_items` rows older than 7 days               |
-| Change-feed cleanup      | Daily at 05:35  | Removes `file_changes` rows older than 7 days                    |
-| Share link cleanup       | Sunday at 06:10 | Removes share links whose `expires_at` has passed                |
-| Heartbeat cleanup        | Hourly at :07   | Removes `client_heartbeats` rows not seen in the last 10 minutes |
-| Quota reservations       | Hourly at :37   | Removes expired `storage_reservations` rows                      |
+| Job                      | Schedule        | What it does                                                            |
+| ------------------------ | --------------- | ----------------------------------------------------------------------- |
+| Folder aggregate check   | Sunday at 01:15 | Recomputes stored folder totals and reports how many were wrong         |
+| Trash cleanup            | Daily at 02:00  | Removes files trashed more than 15 days ago                             |
+| Audit log cleanup        | Daily at 03:40  | Removes `audit_log` rows older than 30 days                             |
+| Session cleanup          | Daily at 04:20  | Removes sessions idle past the session timeout or signed out everywhere |
+| Operation-result cleanup | Daily at 04:50  | Removes `file_operation_results` rows older than 30 days                |
+| Import-manifest cleanup  | Daily at 05:25  | Removes `bulk_import_items` rows older than 7 days                      |
+| Change-feed cleanup      | Daily at 05:35  | Removes `file_changes` rows older than 7 days                           |
+| Share link cleanup       | Sunday at 06:10 | Removes share links whose `expires_at` has passed                       |
+| Heartbeat cleanup        | Hourly at :07   | Removes `client_heartbeats` rows not seen in the last 10 minutes        |
+| Quota reservations       | Hourly at :37   | Removes expired `storage_reservations` rows                             |
 
 Start times are spread across the window rather than stacked on the same minutes. One worker runs these serially, so coinciding schedules only queue behind each other and put their database load on the same few minutes.
 

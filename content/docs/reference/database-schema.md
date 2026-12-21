@@ -34,7 +34,7 @@ User accounts and sub-users.
 
 **Constraints:**
 
-- `users_permissions_valid` — every entry in `permissions` must be a known key (`files.download`, `files.upload`, `files.edit`, `files.share`, `files.delete`, `files.trash`)
+- `users_permissions_valid` — every entry in `permissions` must be a known key (`files.download`, `files.upload`, `files.edit`, `files.share`, `files.delete`, `files.restore`, `files.purge`)
 - `users_owner_has_no_permissions` — owners keep an empty `permissions` array; they are never checked against it
 - `users_parent_not_self` — a row cannot be its own parent
 
@@ -97,7 +97,7 @@ Files and folders.
 
 **Parent must be a folder:** a parent is always a folder of the same account. Upload, bulk upload, folder creation, copy and move check that it is a live folder before writing, and answer `404 Target folder not found` otherwise. The database enforces the type and account part: `files_parent_insert` and `files_parent_update` reject a row whose parent is a file or belongs to another account, and `files_children_update` refuses to change the type or account of a folder that still has children. They are row-level `AFTER` triggers, so a copy that inserts a folder and its children in one statement passes. Their `WHEN` clauses skip updates that leave `parent_id`, `user_id` and `type` alone. Migration `054_enforce_folder_parents` moved rows an earlier paste had stored under a file up to their nearest folder, adding a `(n)` suffix on a name clash as a move does.
 
-**Triggers:** `files_storage_insert`, `files_storage_update`, and `files_storage_delete` update the account owner's `storage_used` counter once per statement from transition tables. `files_aggregate_insert`, `files_aggregate_update`, and `files_aggregate_delete` adjust ancestor folder totals when a row is inserted, moved, resized, changes type, or is removed. `files_changes_insert`, `files_changes_update` and `files_changes_delete` record the folders whose listing changed in `file_changes`.
+**Triggers:** `files_storage_insert`, `files_storage_update`, and `files_storage_delete` keep the account owner's `storage_used` counter: insert and delete once per statement from transition tables, update once per changed row. `files_aggregate_insert`, `files_aggregate_update`, and `files_aggregate_delete` adjust ancestor folder totals when a row is inserted, moved, resized, changes type, or is removed. `files_changes_insert`, `files_changes_update` and `files_changes_delete` record the folders whose listing changed in `file_changes`.
 
 **Lock order:** every write locks its account's `users` row, then the folders whose totals change by id, then updates them. The `files_a_lock_accounts_*` triggers fire before the totals and storage triggers (triggers run in name order), and write transactions that lock rows themselves lock the account first. Row locks that do not change a key use `FOR NO KEY UPDATE`, so they do not block foreign-key checks. Before migration `066_lock_folders_in_order`, writes locked folders in whatever order their walk produced and deadlocked under load. Access-time flushes skip rows a write holds (`SKIP LOCKED`) instead of waiting.
 
@@ -236,7 +236,7 @@ Active user sessions.
 
 A session is invalid once its `token_version` falls behind the user's current one, which is how "logout everywhere" and a password change end every session at once.
 
-**Retention:** rows older than 30 days are removed in bounded batches by the daily 04:20 UTC worker job.
+**Retention:** rows idle past the session timeout, or with an old `token_version`, are removed in batches of 5,000 by the daily 04:20 UTC worker job.
 
 ### `file_operation_results`
 
@@ -305,11 +305,11 @@ Audit trail events.
 | `action`             | TEXT        | Event type, e.g. `file.upload`                      |
 | `resource_type`      | TEXT        | Resource type                                       |
 | `resource_id`        | TEXT        | Resource ID                                         |
-| `status`             | TEXT        | 'success', 'failure' or 'error'                     |
+| `status`             | TEXT        | 'success' or 'failure'                              |
 | `ip_address`         | INET        | Client IP                                           |
 | `user_agent`         | TEXT        | Browser user agent                                  |
 | `metadata`           | JSONB       | Event-specific data                                 |
-| `error_message`      | TEXT        | Error details when status is 'error'                |
+| `error_message`      | TEXT        | Error details when status is 'failure'              |
 | `processing_time_ms` | INTEGER     | Milliseconds from the request arriving to the event |
 | `created_at`         | TIMESTAMPTZ | Default now()                                       |
 

@@ -45,7 +45,7 @@ Request bodies are read into typed Rust structs, so a field with the wrong type 
 - **Type and format checks:** Request fields have type, length, and format limits where required
 - **Database queries:** Values are passed through parameterized queries
 - **File paths:** Storage keys reject separators and traversal sequences
-- **MIME types:** Stored types come from file content (magic bytes), not client headers
+- **MIME types:** Stored types come from file content (magic bytes); the type the client sends is used only when the content is not recognized
 
 ## Data Security
 
@@ -53,7 +53,7 @@ Request bodies are read into typed Rust structs, so a field with the wrong type 
 
 - **Account Isolation:** Every file row belongs to one account, and every query filters by it
 - **Path Validation:** Storage keys reject separators and traversal sequences
-- **MIME Type Detection:** Stored type is detected from content (magic bytes), not the filename; a content/extension mismatch is never used to reject an upload
+- **MIME Type Detection:** Stored type is detected from content (magic bytes), never from the filename; the type the client sends is the fallback. A content/extension mismatch is never used to reject an upload
 - **Safe Serving:** Downloads use `Content-Disposition: attachment` and `X-Content-Type-Options: nosniff`, so a disguised file downloads instead of running in the browser. Stored files also get their own `sandbox` Content Security Policy, so an uploaded HTML or SVG file cannot run script on the site even if it is opened directly
 
 ### File Encryption
@@ -113,7 +113,7 @@ The bucket is configured in **Settings** → **Storage** by the first user. See 
 ### HTTPS
 
 - **Recommended:** Serve TMA Cloud over HTTPS through a reverse proxy in production
-- **Cookie Security:** In production the session cookie carries the `Secure` flag unless `FORCE_INSECURE_COOKIES` is set
+- **Cookie Security:** In production the session cookie carries the `Secure` flag unless `FORCE_INSECURE_COOKIES` is set or `BACKEND_URL` starts with `http://`
 - **Headers:** See [Security Headers](#security-headers)
 - **S3:** Bucket policy can enforce HTTPS-only access; run `tma-server s3 policy-https` or `tma-server s3 protect-all` (see [Storage Management](/docs/concepts/storage-management)).
 
@@ -131,6 +131,7 @@ The backend ignores forwarded client IP headers unless the connecting reverse pr
 - The middleware checks this header for all main app routes and blocks requests that do not include it
 - Share links (`/s/*`), `/health`, and `/metrics` remain reachable without the header
 - The OnlyOffice file and callback endpoints (`/api/onlyoffice/file/*`, `/api/onlyoffice/callback`) also skip the header check. The Document Server calls them itself and does not send the header; both are authenticated by the OnlyOffice JWT. When the Document Server reports a saved document, the server fetches it only from the Document Server's own host or from a public address. It refuses hostnames that resolve to private or internal addresses, and gives up on a download that stalls for a minute
+- Links that open a document in its own tab (`/api/onlyoffice/open/*`) skip it too: a browser opens them from the desktop app, with a short-lived ticket
 - This setting is an access policy, not client attestation. A client that reproduces the header can pass the check, so authentication and authorization remain required
 
 ## Audit & Logging
@@ -146,7 +147,7 @@ The backend ignores forwarded client IP headers unless the connecting reverse pr
 
 - **Secret Masking:** Passwords, tokens and keys are redacted from request logs and audit metadata
 - **Structured Logs:** One JSON object per line with `LOG_FORMAT=json`
-- **Request Tracking:** Every log line carries the request ID, which is echoed in `X-Request-ID`
+- **Request Tracking:** Each request's access log line carries its request ID, which is echoed in `X-Request-ID`
 
 ## Security Headers
 

@@ -21,7 +21,7 @@ Learn how to upload and manage files in TMA Cloud.
 - All subfolders and files under it are uploaded, and the folder structure is recreated under the current folder
 - If the current folder already holds a folder with the same name, in any letter case, the files go into that folder instead of a second one. The same applies to every subfolder
 - Empty subfolders are not created, because only files are uploaded
-- One folder upload can hold up to 50,000 files
+- In the desktop app, one upload takes about 50,000 files and 64 levels of subfolders. Anything past that, links, and items the app cannot read are left out without a message
 
 ### Drag and Drop
 
@@ -92,7 +92,7 @@ On a phone (or a tablet with a touch screen) the browser shows a compact header 
 
 ### Keyboard Navigation
 
-These keys work in the browser and the desktop app:
+These keys work in the browser and the desktop app. A sub-user's keys do only what its permissions allow, like the menus:
 
 - **Arrow keys:** Up and Down move the selection by one row. With nothing selected, the first press selects the first item
 - **Home / End:** Select the first or last item
@@ -106,10 +106,11 @@ These keys work in the browser and the desktop app:
 - **Alt+Up:** Goes to the parent folder
 - **Ctrl+A / Cmd+A:** Select all items in the current view
 - **Escape:** Clear the selection
-- **Delete:** Move the selection to the trash after you confirm (in the trash: delete forever)
+- **Delete / Cmd+Backspace:** Move the selection to the trash after you confirm (in the trash: delete forever)
 - **F2:** Rename the selected item
 - **Ctrl+Shift+I:** Show details of the selected item
-- **Ctrl+C / Ctrl+X / Ctrl+V:** Copy, cut and paste between folders
+- **Ctrl+C / Ctrl+X / Ctrl+V:** Copy, cut and paste between folders. Cut and paste work in **My Files**
+- **F5:** Load the list again
 - **Ctrl+K:** Focus the search field
 - **Mouse back and forward buttons:** Move through folder history
 
@@ -147,7 +148,7 @@ None of these keys act while you type in a text field such as search, or while a
 ### Supported Files
 
 - All file types supported
-- MIME type detected from file content (magic bytes)
+- MIME type detected from file content (magic bytes), or the type the browser or app sends when the content is not recognized
 - Preview for images; documents open in OnlyOffice when it is configured
 
 ### Document Editing and Viewers

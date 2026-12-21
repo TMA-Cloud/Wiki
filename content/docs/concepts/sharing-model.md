@@ -92,12 +92,12 @@ When creating or re-sharing a link, the user selects one of:
 - **30 days**
 - **No expiration**
 
-Re-sharing an existing link updates its expiry to the newly selected value.
+In the API, sharing an item again keeps its link and sets the new expiry. The apps ask for an expiry only when an item has no active link; to change it, stop sharing and share again, which makes a new link.
 
 ### Expired Link Behavior
 
 - Expired links return **410 Gone** on the public page with a "Link expired" message
-- The **Shared** page in the file manager still lists expired files with a red clock icon and "Link expired" label
+- The **Shared** page in the file manager still lists items whose link has expired, without the link icon. Sharing one again renews its link
 - Downloads and ZIP exports for expired links are blocked with the same 410 response
 
 ### Auto-Cleanup
@@ -109,10 +109,8 @@ A worker job removes expired share links every Sunday at 06:10 UTC. Cleanup dele
 ### Viewing Shares
 
 - Go to the **Shared** section in the file manager
-- Active links show the green share icon with a compact countdown in days, hours, or minutes
-- Links with no expiration show `∞` beside the share icon
-- Expired links show a red clock icon and "Link expired" label
-- **Get Info** shows when the item was shared, the remaining duration, and the exact expiration time
+- Items with an active link have a link icon beside their name. Point at it to see when the item was shared and how long the link lasts
+- **Get Info** shows how long the link lasts
 - Copy share links from the share modal
 
 The shared time is set when an item joins a share. Re-sharing an active item keeps that time. Unsharing clears it, and sharing the item again starts a new time. Descendants of a shared folder and items added to it later receive their own shared time.

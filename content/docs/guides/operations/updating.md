@@ -28,7 +28,7 @@ The containers that change are recreated, so the app is unavailable for a short 
 
 1. **Downloads and checks the new files.** `compose.yml`, `.env.example`, `setup.sh`, `rotate.sh`, `db-backup-restore.sh`, and `update.sh` are downloaded over HTTPS only. Each script must start with `#!/usr/bin/env bash` and pass `bash -n`, and the new `compose.yml` must load with your `.env` and `compose.override.yml`. If any check fails, nothing is changed.
 2. **Updates itself.** When `update.sh` changed, the new copy replaces the old one and runs the rest of the update.
-3. **Backs up the database.** `pg_dump` writes `backups/pre-update-<time>.dump` before the new version runs its migrations. The dump is checked with `pg_restore --list`. If the backup fails, nothing is changed.
+3. **Backs up the database.** `pg_dump` writes `backups/pre-update-<time>.dump` before the new version runs its migrations. The dump is checked with `pg_restore --list`. If the backup fails, nothing is changed. If PostgreSQL is not running, the script warns that the database was not backed up and carries on.
 4. **Replaces the files.** The old versions are copied to `.update/backup-<time>/`. See [Files You Edited](#files-you-edited).
 5. **Updates `.env`.** Renamed settings get their new name, and new settings are added. See [New Settings](#new-settings).
 6. **Pulls the new images.** The running app image is first tagged `tma-cloud/tma:pre-update-<time>`, then `docker compose pull` runs.
@@ -189,7 +189,7 @@ Files uploaded after the backup are left in the bucket without a database row. F
 ## If an Update Fails
 
 - **A download or check fails:** Nothing was changed. Run it again later.
-- **The database backup fails:** Nothing was changed. Check that the `postgres` container is running.
+- **The database backup fails:** Nothing was changed. Check `docker compose logs postgres` and the free disk space.
 - **The pull fails:** The files were updated, but the running containers were not changed. Run `./update.sh` again.
 - **Moving the database to a new PostgreSQL fails:** TMA Cloud runs on the old PostgreSQL with its data as it was. See [If the Move Fails](#if-the-move-fails).
 - **The containers do not become healthy:** The script prints the paths of the database dump, the file backup, and the previous image. Check `docker compose logs app`, then fix the cause or [roll back](#roll-back).

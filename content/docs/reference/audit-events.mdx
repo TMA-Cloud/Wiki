@@ -41,7 +41,7 @@ Rows written by older versions may also hold `file.copy` and `file.delete.perman
 ## Folder Events
 
 - `folder.create` - Folder created (metadata: `folderName`, `parentId`)
-- `folder.download` - Folder downloaded as a ZIP archive (metadata: `folderName`); logged only after the archive completes
+- `folder.download` - Folder downloaded as a ZIP archive (metadata: `folderName`); logged when the download starts
 
 ## Share Events
 
@@ -64,12 +64,12 @@ Rows written by older versions may also hold `file.copy` and `file.delete.perman
 ## Admin Events
 
 - `admin.settings.update` - Admin setting changed (metadata: `setting`, e.g. `signup_enabled`, `hide_file_extensions`; `newValue` or `hidden`)
-- `admin.settings.read` - Admin viewed protected settings. A failure means someone other than the first user tried (metadata: `action`)
+- `admin.settings.read` - Someone other than the first user tried to read protected settings (metadata: `action`); always `failure`
 - `admin.settings.update` with `setting: "storage_config"` - Bucket saved (metadata: `provider`, `endpoint`, `bucket`, `region`, `targetChanged`, `credentialsChanged`, `version`). A failed save is logged with `status: failure`, `action: update_storage_config`, and the failed `step`. Credentials are never logged
 - `admin.user.list` - Admin listed all users
 - `admin.user.update` - Admin updated user (e.g. storage limit)
-- `admin.orphans.scan` - Admin scanned for orphans (metadata: `graceMinutes`, `storageOrphans`, `databaseOrphans`)
-- `admin.orphans.delete` - Admin deleted selected orphans (metadata: `graceMinutes`, `requestedStorage`, `requestedDatabase`, `storageDeleted`, `databaseDeleted`, `storageSkipped`, `databaseSkipped`)
+- `admin.orphans.scan` - Admin scanned for orphans (metadata: `graceMinutes`, `jobId`)
+- `admin.orphans.delete` - Admin deleted selected orphans (metadata: `graceMinutes`, `requestedStorage`, `requestedDatabase`, `jobId`)
 
 ## Account Events
 
@@ -94,8 +94,8 @@ The `audit_activity` view joins these back to names and emails. See [Database Sc
 The main metadata fields by event group:
 
 - **File Events:** `fileId`, `fileName`, `fileSize`, `fileType`. For `file.upload.bulk` and `file.download.bulk`, metadata also includes `fileIds` and `fileCount`.
-- **User Events:** `userId`, `email`, `ipAddress`
-- **Share Events:** `shareLinkId`, `token`, `fileIds`
+- **Authentication Events:** `email` with `method` (sign-up, sign-in) or `reason` (a failure). The user, IP address and browser are columns of their own, not metadata
+- **Share Events:** `share.create` has `fileId`, `fileCount` and `expiry`; `share.delete` has `fileIds` and `fileCount`. For visits and downloads the share token is the resource ID
 - **Account Events:** `email`, `permissions`, and for denials `permission`, `method`, `path`
 
 ## Related Topics

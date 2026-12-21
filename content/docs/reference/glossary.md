@@ -33,17 +33,13 @@ A `TMA Cloud` folder the desktop app provides so files can be opened and saved f
 
 The Windows API that OneDrive and other sync apps use: files appear as placeholders that download when opened. The desktop app uses it for the [Cloud Drive](#cloud-drive) on Windows 10 (version 1709) and later.
 
-## Derived File
-
-A new file exported from an existing one — e.g. saving a `.docx` as `.pdf` from the desktop app. Created as a sibling of the source via `POST /api/files/:id/derived`.
-
 ## Edit Lock
 
-A two-minute lease a desktop app holds while a file is open for editing, renewed while the file stays open. Others get the file read-only until it is released. See [Edit Locks](/docs/api/files#edit-locks).
+A lease held while a file is open for editing and renewed while it stays open: two minutes from a desktop app, ten minutes for an OnlyOffice session in the browser. Others get the file read-only until it is released. See [Edit Locks](/docs/api/files#edit-locks).
 
 ## Forcesave
 
-An OnlyOffice command that tells the document server to flush the current editor state to storage without closing the document. TMA Cloud schedules a forcesave every five minutes by default while a document is open, and the background worker sends it.
+An OnlyOffice command that tells the document server to flush the current editor state to storage without closing the document. TMA Cloud schedules a forcesave every five minutes while a document is open, and the background worker sends it.
 
 ## Heartbeat
 
@@ -55,7 +51,7 @@ The `job_queue` table in PostgreSQL, used for large file-tree operations, object
 
 ## JWT (JSON Web Token)
 
-The signed token used to authenticate API requests. Delivered as an httpOnly cookie, not a header.
+The signed token used to authenticate API requests. Browsers send it as an httpOnly cookie; the server also accepts it as an `Authorization: Bearer` header.
 
 ## Last Opened (`accessed_at`)
 

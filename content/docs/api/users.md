@@ -5,7 +5,7 @@ description: 'User management endpoints for TMA Cloud.'
 
 User management endpoints for TMA Cloud.
 
-**Note:** All endpoints in this section use the general API rate limit (30,000 requests per 15 minutes per user). Most also require admin privileges (first user). The sub-user endpoints require an account owner instead — see [Sub-users](#sub-users).
+**Note:** The endpoints in this section use the general API rate limit (30,000 requests per 15 minutes per user), except where [Rate Limits](/docs/reference/rate-limits) gives one its own. Most also require admin privileges (first user). The sub-user endpoints require an account owner instead — see [Sub-users](#sub-users).
 
 ## List Users
 
@@ -124,7 +124,8 @@ Create a sub-user under the current owner.
 
 - `403 Only the account owner can perform this action.` - Caller is a sub-user
 - `409 Email already in use`
-- `422 Validation failed` - Missing name, a password that is too short or over 72 bytes, or an unknown permission key; `details` names the field
+- `400 Invalid sub-user permissions` - An unknown permission key
+- `422 Validation failed` - Missing name, or a password that is too short or over 72 bytes; `details` names the field
 
 ### PUT `/api/user/sub-users/:id`
 
@@ -212,7 +213,7 @@ Update a user's storage limit (first user only).
 **Validation:**
 
 - `targetUserId`: Required. Must be a string.
-- `storageLimit`: Optional. Must be a positive integer or `null` to reset to the default limit.
+- `storageLimit`: Optional. A positive integer in bytes, or `null` for no limit.
 
 **Response:**
 
@@ -691,7 +692,7 @@ Get the desktop-only access setting. Accessible to any authenticated user.
 
 ### PUT `/api/user/desktop-only-config`
 
-Update the desktop-only access setting (first user only). When enabled, the backend blocks browser access to the main app. Share links, `/health`, `/metrics`, and the OnlyOffice file and callback endpoints (called by the Document Server) remain available.
+Update the desktop-only access setting (first user only). When enabled, the backend blocks browser access to the main app. Share links, `/health`, `/metrics`, and the OnlyOffice file, callback and open endpoints (`/api/onlyoffice/file/*`, `/api/onlyoffice/callback`, `/api/onlyoffice/open/*`) remain available.
 
 **Request Body:**
 
@@ -812,7 +813,7 @@ List active desktop app clients seen in the last 5 minutes (first user only).
       "userEmail": "user@example.com",
       "appVersion": "X.Y.Z",
       "platform": "windows",
-      "ipAddress": "::ffff:192.168.1.1",
+      "ipAddress": "192.168.1.1",
       "lastSeenAt": "2026-04-07T10:41:00.000Z",
       "connectedSince": "2026-04-07T10:20:00.000Z"
     }
@@ -862,7 +863,7 @@ Queue a read-only storage/database scan on the background worker. Nothing is del
 
 **Query Parameters:**
 
-- `graceMinutes`: Optional. Integer between 60 and 525600 (1 year). Defaults to 1440 (24 hours). Items younger than this are held back on both sides so in-flight uploads are never reported.
+- `graceMinutes`: Optional. Defaults to 1440 (24 hours). A value below 60 counts as 60, and one above 525600 (1 year) as 525600. Items younger than this are held back on both sides so in-flight uploads are never reported.
 - `jobId`: Poll a scan started by an earlier request. Do not send it with `graceMinutes`.
 
 **Initial response (202):**
@@ -948,7 +949,7 @@ Queue deletion of the named orphans on the background worker. Each entry is re-v
 
 - `storageKeys`: Optional. Array of strings, at most 500 entries.
 - `fileIds`: Optional. Array of strings, at most 500 entries.
-- `graceMinutes`: Optional. Integer between 60 and 525600. Defaults to 1440.
+- `graceMinutes`: Optional. Same range and default as for the scan.
 
 At least one of `storageKeys` or `fileIds` must be non-empty.
 
@@ -983,14 +984,13 @@ The initial response is `202` with `jobId` and `status`. Poll the same endpoint 
 **Skip reasons:**
 
 - Storage keys: `Not a valid storage key`, `A file now references this object`, `Object no longer exists`, `Object was written too recently`
-- File IDs: `Row no longer exists`, `Row does not map to a storage key`, `Row was created too recently`, `Stored object exists again`
+- File IDs: `Row no longer exists`, `Row does not map to a storage key`, `Row was created too recently`, `Stored object exists again`, `Row changed during verification`
 
 **Error cases:**
 
 - `400 Select at least one orphan to delete` - Both arrays empty
 - `403 Only the first user can review orphaned files` - Caller is not the first user
-- `503 Background worker queue is unavailable` - The application could not queue the work
-- `422 Validation failed` - Grace window out of range, array over 500 entries, or a non-string entry
+- `422 Validation failed` - Array over 500 entries, or a non-string entry
 
 ## Related Topics
 

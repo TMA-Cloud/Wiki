@@ -54,7 +54,7 @@ Per-request data lives in the structured logs, and storage figures are available
 
 ## Monitoring Beyond the App
 
-- **Logs:** structured JSON on stdout, with a request ID on every line. See [Logging](/docs/guides/operations/logging).
+- **Logs:** on stdout, plain text by default or JSON with `LOG_FORMAT=json`. Each request's line has its request ID. See [Logging](/docs/guides/operations/logging).
 - **Database:** standard PostgreSQL monitoring. Migration state is the `migrations` table.
 - **Redis:** `redis-cli INFO`. `REDIS_URL` must be set, but while Redis is unreachable the app keeps serving requests without its cache.
 

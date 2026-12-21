@@ -11,7 +11,7 @@ Set how long an idle session lasts and how TMA Cloud records when files and fold
 2. Open **Session timeout** or **Recently opened** under **Sessions and activity**
 3. Change the values and click **Save**
 
-Every backend process re-reads the settings every 15 seconds. The process that handled the save applies them at once.
+A change is announced to every backend process over Redis and applies at once. Without Redis, each process picks it up within 15 seconds.
 
 ## Session Timeout
 

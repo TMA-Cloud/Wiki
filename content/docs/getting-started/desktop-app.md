@@ -82,8 +82,8 @@ A session ended elsewhere (a password change, **Sign out everywhere**, or a sess
 revoked in **Settings** → **Security**) returns the app to the sign-in form within a minute,
 even while it sits idle.
 
-Only one copy of the app runs at a time: opening it again brings the running window
-to the front.
+On Windows only one copy of the app runs at a time: opening it again brings the running
+window to the front.
 
 The window opens where you left it: at the same size and position, or maximized if it
 was maximized. **Restore** after a maximized start returns it to the size it had before.
@@ -212,7 +212,7 @@ the open file in their title bar ("Notes.txt - Notepad"), and TMA Cloud watches 
 that:
 
 - The file is free again about 15 seconds after its window closes.
-- If no window names the file within 30 seconds, it is not marked.
+- If no window names the file within 15 seconds, it is not marked.
 - A program with tabs, such as Notepad, names only the tab in front. Switching to
   another tab for more than 15 seconds frees the file.
 
@@ -312,8 +312,8 @@ older versions **Settings** → **Desktop app** says so and the rest of the app 
   listens only on this computer (`127.0.0.1`), never on the network.
 - **Open files.** A file open from the drive is kept in `TMA Cloud/drive` in the user's
   cache folder while it is open. It is deleted once the file is closed (on macOS, a few
-  seconds after the last write), and anything left by a crash is removed on the next
-  mount. On Windows, files download straight into the folder and nothing else is kept.
+  seconds after the last write), and anything left by a crash is removed when the
+  drive next starts, once it is over an hour old. On Windows, files download straight into the folder and nothing else is kept.
 
 ### Save-only Mode
 

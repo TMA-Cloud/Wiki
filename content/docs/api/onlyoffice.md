@@ -45,6 +45,8 @@ Get OnlyOffice editor configuration for a file.
 }
 ```
 
+**Errors:** `400` for an invalid ID or a type mismatch; `404` when the file is not in the account; `424` when OnlyOffice is not configured.
+
 ## Viewer
 
 ### GET `/api/onlyoffice/viewer/:id`
@@ -105,6 +107,8 @@ Serve file to OnlyOffice server (requires signed token).
 **Response:**
 File content
 
+**Errors:** `400` for an invalid ID; `401` when the token is missing or not for this file; `404` when the file is gone; `424` when OnlyOffice is not configured.
+
 ## Callback
 
 ### POST `/api/onlyoffice/callback`
@@ -118,7 +122,7 @@ OnlyOffice callback data including `status`, `key`, `url`, and `forcesavetype`.
 
 | Status | Meaning                                                   |
 | ------ | --------------------------------------------------------- |
-| 0      | Document is being edited                                  |
+| 1      | Document is being edited (a user joined or left)          |
 | 2      | Document is ready for saving (all users closed)           |
 | 3      | Document saving error                                     |
 | 4      | Document closed with no changes                           |
@@ -141,7 +145,7 @@ OnlyOffice callback data including `status`, `key`, `url`, and `forcesavetype`.
 }
 ```
 
-**Note:** The callback returns `error: 0` after it accepts or handles a save callback. A quota rejection returns `error: 1`; an invalid callback token returns `401`.
+**Note:** The callback returns `error: 0` even when a save failed, because OnlyOffice repeats any other answer and a repeat would fail the same way. The server log has the reason. A save that would take the account past its storage limit returns `error: 1`. A missing or invalid callback token, or OnlyOffice not being configured, returns status `401` with `error: 1`.
 
 ## Auto-Save
 
@@ -163,7 +167,7 @@ The interval is fixed at five minutes. The background worker must be running for
 
 **Editor configuration:**
 
-The editor config includes `customization.forcesave: true`, which allows manual saves through Ctrl+S or the save button without closing the document. The worker's command-service request does not depend on that UI setting.
+In edit mode the editor config includes `customization.forcesave: true`, which allows manual saves through Ctrl+S or the save button without closing the document. The worker's command-service request does not depend on that UI setting.
 
 **Command service request format:**
 
@@ -174,7 +178,7 @@ The editor config includes `customization.forcesave: true`, which allows manual 
 }
 ```
 
-When JWT is enabled, the payload is signed and sent as `{ "token": "signed_jwt" }`.
+The payload is signed with the OnlyOffice JWT secret and sent as `{ "token": "signed_jwt" }`.
 
 ## Related Topics
 

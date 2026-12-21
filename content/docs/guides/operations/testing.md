@@ -8,12 +8,16 @@ Run the unit and end-to-end tests, the house rules and the git hooks.
 ## Overview
 
 TMA Cloud is one Rust workspace. Unit tests live next to the code in each crate and run
-from a clean checkout with no services. One end-to-end suite talks to real infrastructure.
+from a clean checkout with no services, and so do the suites for both apps' interface and
+the API client. One end-to-end suite talks to real infrastructure.
 
 | Suite              | Location                             | Needs                                                                        |
 | ------------------ | ------------------------------------ | ---------------------------------------------------------------------------- |
 | Unit (every crate) | `#[cfg(test)]` modules in `src/`     | Nothing                                                                      |
-| Server end to end  | `crates/tma-server/tests/api.rs`     | PostgreSQL, Redis and an S3-compatible bucket                                |
+| Server end to end  | `crates/tma-server/tests/api/`       | PostgreSQL, Redis and an S3-compatible bucket                                |
+| Server cache       | `crates/tma-server/tests/cache.rs`   | Redis                                                                        |
+| Web and desktop UI | `crates/tma-ui/tests/apps/`          | Nothing (an in-memory server, no window)                                     |
+| API client         | `crates/tma-client/tests/`           | Nothing (an in-memory server)                                                |
 | Cloud Drive core   | `crates/tma-drive/src/core/tests.rs` | Nothing (an in-memory backend)                                               |
 | Load test          | `crates/tma-drive/examples/load`     | A throwaway server; see [Load Testing](/docs/guides/operations/load-testing) |
 
@@ -26,7 +30,7 @@ cargo xtask ci
 ```
 
 Run what CI runs: the format check (rustfmt for Rust, Prettier for Markdown, YAML, JSON,
-HTML and CSS), the house rules below, Clippy with warnings as errors, every unit test,
+HTML and CSS), the house rules below, Clippy with warnings as errors, every test that needs no services,
 and Clippy for the WebAssembly build of the web app. Exits non-zero on failure. Without
 Node.js the Prettier half is skipped with a note; CI always runs it.
 
@@ -68,7 +72,8 @@ it is a review aid rather than a CI check.
 cargo test --workspace
 ```
 
-Run the unit tests only.
+Run every test that needs no services. The server suites skip themselves without the
+`TMA_TEST_*` variables.
 
 ```bash
 cargo test -p tma-drive
@@ -79,12 +84,13 @@ Run one crate's tests (here, Cloud Drive).
 ### End-to-end Tests
 
 ```bash
-cargo test -p tma-server --test api
+cargo test -p tma-server --test api --test cache
 ```
 
-Start the real server and background worker on a free port and drive them through the
-same API client the apps use. See [End-to-end Setup](#end-to-end-setup) first. Without
-the variables below, the test reports that it was skipped and passes.
+Each test starts the real server and background worker on a free port, with a database and
+bucket of its own, and drives them through the same API client the apps use. See
+[End-to-end Setup](#end-to-end-setup) first. Without the variables below, the tests report
+that they were skipped and pass; with `TMA_TEST_REQUIRED=1`, as in CI, they fail instead.
 
 ## Demo Instance
 
@@ -95,7 +101,7 @@ cargo xtask demo
 Starts a complete local instance with sample data, for trying the interface by hand or
 letting an AI agent drive it. Needs Docker. It starts PostgreSQL, Redis and
 a RustFS bucket from `docker-compose.demo.yml` (ports 55432, 56379 and 59000 on
-127.0.0.1), builds the web app with Trunk if `apps/tma-cloud-web/dist` is missing, runs
+127.0.0.1), builds the web app with Trunk, runs
 the server from the checkout at `http://127.0.0.1:3100`, and fills it through the API.
 The server listens on 127.0.0.1 only (`LISTEN_ADDRESS`), so no firewall asks about it.
 The server keeps running until it is stopped.
@@ -162,8 +168,8 @@ cannot touch working data.
 | `TMA_TEST_S3_SECRET_KEY` | Its secret key                                            |
 | `TMA_TEST_S3_BUCKET`     | A bucket for the test; created if it does not exist       |
 
-Without the four `TMA_TEST_S3_*` variables, the upload checks are skipped and the rest
-still runs.
+All six are needed. Each test adds its own name to the database and bucket names, so the
+tests run at the same time. The database user must be allowed to create databases.
 
 Create the database once:
 
@@ -190,18 +196,34 @@ docker run -d --rm --name tma-test-s3 -p 9100:9000 \
 - The API client's error messages and server-sent event parsing
 - Version comparison and other UI helpers
 
+### Web and Desktop Interface
+
+The shared interface runs without a window, once as the web app and once as the desktop
+app, against an in-memory server. The tests click, type and press keys, then check what is
+on screen and what the server was asked: sign-in and saved sessions, opening, selecting,
+moving, sharing and deleting files, keyboard shortcuts, what each permission allows, and
+the settings pages each account and app shows.
+
+### API Client
+
+Uploads (fields, headers, cancel, conflicts and refused files), downloads that are kept
+whole or not at all, and restored sessions.
+
 ### Server End to End
 
 The whole request path with nothing stubbed, against PostgreSQL, Redis and a bucket:
 
-- Signup of the first account (administrator), login, wrong passwords
-- Bucket configuration, tested before it is saved
-- Upload, download (decrypted), folder uploads that create their folders, search, stars
-- Copy and permanent delete through the background worker
-- Share links, the public page, and unsharing
-- Trash and restore
-- Sub-user permissions: a view-only sub-user cannot upload
-- Signing out of every device
+- Sign-up, sign-in, two-step verification, password changes, sessions and signing out
+- Accounts kept apart, every sub-user permission, and what only the first user may do
+- Bucket configuration, tested before it is saved, and the other settings
+- Upload, download (decrypted), replace, folders, search, stars, move, copy, trash
+- Upload size, storage and rate limits
+- Share links, their expiry, the public page, and unsharing
+- OnlyOffice tickets, callbacks and saves, against a stand-in Document Server
+- Scheduled cleanups, orphan review, and the import and key rotation commands
+
+A last test fails when a route the server registers was not answered successfully in any
+other test, so a new endpoint cannot arrive untested.
 
 ### Cloud Drive
 

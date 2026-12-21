@@ -78,12 +78,13 @@ Cancelling an upload stops its request. The server aborts the unfinished upload 
 
 ### Pasted Folder Missing Files (Desktop App)
 
-The upload-issues dialog lists every file that was not pasted, with a reason:
+These items are left out without a message:
 
-- **Links are not uploaded:** The item is a symbolic link or a junction. It is not followed, so a link back to a parent folder cannot repeat the tree forever. Copy the target folder itself instead
-- **Access denied** or **Could not be read:** Windows did not let the app read the file, for example a workbook that Excel has open. Close the file and paste it again
+- **Links:** A symbolic link or a junction inside the folder is not followed, so a link back to a parent folder cannot repeat the tree forever. Copy the target folder itself instead
+- **Subfolders the app may not open:** Give your user access to the folder, then paste it again
+- **Anything past about 50,000 files, or more than 64 levels deep:** Paste the rest in smaller parts
 
-A paste with more than 50,000 files is refused before anything uploads. Paste a smaller folder or upload it in parts with **Upload** → **Choose folder**.
+A file that is found but fails to upload, for example a workbook that Excel has open, is listed with its reason in the upload-issues dialog. Close the file and paste it again.
 
 ## File Permissions
 

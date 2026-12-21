@@ -43,7 +43,7 @@ New passwords must be 8–128 characters and at most 72 bytes. Letters outside A
 **Check:**
 
 1. The browser accepts cookies for the site
-2. The site is served over HTTPS. In production the session cookie has the `Secure` flag, so a browser on plain HTTP drops it. For a test install on HTTP, set `FORCE_INSECURE_COOKIES=true`
+2. The site is served over HTTPS. In production the session cookie has the `Secure` flag, so a browser on plain HTTP drops it. For a test install on HTTP, use an `http://` `BACKEND_URL` or set `FORCE_INSECURE_COOKIES=true`; either leaves the flag off
 3. The `token` cookie appears in the browser's developer tools after signing in
 
 ### Users Logged Out Unexpectedly

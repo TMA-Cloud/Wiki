@@ -21,7 +21,7 @@ Get application liveness. No authentication required.
 }
 ```
 
-This is a liveness check, not a readiness check: it answers only whether the HTTP server is up and returns `200` unconditionally. It does not query PostgreSQL or Redis, so a healthy response does not mean the database is reachable. The Compose healthcheck uses it for to tell whether the process is serving.
+This is a liveness check, not a readiness check: it answers only whether the HTTP server is up and returns `200` unconditionally. It does not query PostgreSQL or Redis, so a healthy response does not mean the database is reachable. The Compose healthcheck uses it to tell whether the process is serving.
 
 ## Metrics
 
