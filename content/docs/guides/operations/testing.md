@@ -86,6 +86,48 @@ Start the real server and background worker on a free port and drive them throug
 same API client the apps use. See [End-to-end Setup](#end-to-end-setup) first. Without
 the variables below, the test reports that it was skipped and passes.
 
+## Demo Instance
+
+```bash
+cargo xtask demo
+```
+
+Starts a complete local instance with sample data, for trying the interface by hand or
+letting an AI agent drive it in a browser. Needs Docker. It starts PostgreSQL, Redis and
+a RustFS bucket from `docker-compose.demo.yml` (ports 55432, 56379 and 59000 on
+127.0.0.1), builds the web app with Trunk if `apps/tma-cloud-web/dist` is missing, runs
+the server from the checkout at `http://localhost:3100`, and fills it through the API.
+The server keeps running until Ctrl+C.
+
+Every account uses the password `demo-password`:
+
+| Email              | Name        | Role                                                 |
+| ------------------ | ----------- | ---------------------------------------------------- |
+| `admin@demo.test`  | Alex Morgan | First user                                           |
+| `jordan@demo.test` | Jordan Lee  | Member with a 1 GB storage limit                     |
+| `editor@demo.test` | Sam Rivera  | Sub-user of Alex: download, upload, modify and share |
+| `viewer@demo.test` | Riley Chen  | Sub-user of Alex: download only                      |
+
+Alex's files cover documents, a spreadsheet, code, pictures and nested folders, with two
+starred items, a shared folder and a file in the trash. Storage is set in Settings >
+Storage, sign-up is open, and the upload limit is 2 GB.
+
+| Option        | What it does                                                     |
+| ------------- | ---------------------------------------------------------------- |
+| `--reset`     | Delete the demo data first and seed again                        |
+| `--port N`    | Serve on another port                                            |
+| `--seed-only` | Seed a demo server that is already running, then exit            |
+| `--desktop`   | Also open the desktop app, signed in as Alex                     |
+| `down`        | `cargo xtask demo down`: stop the services and delete their data |
+
+Seeding is skipped when Alex already has files, so the data stays as you left it between
+runs.
+
+With `--desktop`, the desktop app opens as "TMA Cloud Demo": its own window, settings,
+saved sign-in and Cloud Drive folder (`TMA Cloud Demo` in the home folder), so it runs
+beside an installed copy without changing it, and it never updates itself. The
+`TMA_CLOUD_DEMO` variable (the server URL) turns this profile on.
+
 ## End-to-end Setup
 
 The suite reads its connections from environment variables, never from `.env`, so it
@@ -185,15 +227,18 @@ Checks staged files only:
 - Blank line between the subject and the body
 - Body wrapped at 72 columns and at most 40 lines
 - A `Signed-off-by` line (`git commit -s`)
+- No `Co-authored-by` trailer naming an AI tool (Claude, Copilot, Codex, Cursor, Gemini and
+  others); co-authors who are people are allowed
 
 ### `pre-push`
 
-When the push changes Rust code, runs `cargo xtask ci`.
+When the push changes server, UI or app code, `.env.example` or `Cargo.toml`, runs
+the wiki's `check-against-code.mjs` against the working tree (skipped when the wiki
+checkout or Node.js is missing). It does not run `cargo xtask ci`: GitHub runs CI
+after the push.
 
-A partly staged file is checked on its staged content, which is what the commit
-contains. `pre-push` runs against the working tree and skips the end-to-end suite,
-which needs PostgreSQL, Redis and a bucket. Bypass a hook with `--no-verify` only when
-you have a reason to.
+A staged file is checked on its staged content, which is what the commit contains.
+Bypass a hook with `--no-verify` only when you have a reason to.
 
 ## Continuous Integration
 
