@@ -40,7 +40,7 @@ The worker must run in production. Without it, file operations, object cleanup a
 | `object-cleanup`          | Deletes unreferenced or superseded object versions after upload, replace, or save errors                        |
 | `share-linking`           | Adds newly created items to the shares their parent folder belongs to                                           |
 
-Failed jobs retry with exponential backoff, up to a limit per queue. A job left running past its time limit (for example because its worker crashed) is put back in the queue. Finished jobs are kept for a while (one hour to seven days, depending on the queue) and then removed.
+Failed jobs retry with exponential backoff, up to a limit per queue. A job that is refused for a reason another try cannot change, such as a copy that would pass the storage limit or whose destination folder is gone, fails on the first attempt. A job left running past its time limit (for example because its worker crashed) is put back in the queue. Finished jobs are kept for a while (one hour to seven days, depending on the queue) and then removed.
 
 `account-file-operations` and `share-linking` use strict FIFO ordering per account, so two changes for one account cannot overtake each other while other accounts run at the same time. Copy jobs use their job ID as an idempotency key. A retry after a committed copy returns the original copied IDs from `file_operation_results` instead of creating another copy.
 

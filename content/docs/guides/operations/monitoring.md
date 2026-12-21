@@ -46,7 +46,7 @@ Per-request data lives in the structured logs, and storage figures are available
 ## Suggested Alerts
 
 - `job_queue_depth{state="created"}` above a few hundred and climbing — the background worker is not running
-- `job_queue_depth{state="failed"}` greater than zero — jobs exhausted their retries
+- `job_queue_depth{state="failed"}` greater than zero — jobs exhausted their retries or were refused, such as a copy over the storage limit
 - `rate(http_requests_total{class="5xx"}[5m])` above zero — server errors
 - `time() - audit_last_processed_timestamp` much larger than usual — audit events are not being written
 - `/health` not answering `200` — the process is down
