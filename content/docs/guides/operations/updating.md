@@ -30,7 +30,7 @@ The containers that change are recreated, so the app is unavailable for a short 
 2. **Updates itself.** When `update.sh` changed, the new copy replaces the old one and runs the rest of the update.
 3. **Backs up the database.** `pg_dump` writes `backups/pre-update-<time>.dump` before the new version runs its migrations. The dump is checked with `pg_restore --list`. If the backup fails, nothing is changed. If PostgreSQL is not running, the script warns that the database was not backed up and carries on.
 4. **Replaces the files.** The old versions are copied to `.update/backup-<time>/`. See [Files You Edited](#files-you-edited).
-5. **Updates `.env`.** Renamed settings get their new name, and new settings are added. See [New Settings](#new-settings).
+5. **Updates `.env`.** Renamed settings get their new name, new settings are added, and the comments that came with the file are refreshed. See [New Settings](#new-settings).
 6. **Pulls the new images.** The running app image is first tagged `tma-cloud/tma:pre-update-<time>`, then `docker compose pull` runs.
 7. **Moves the database to a new PostgreSQL major version**, when `compose.yml` changed it. See [PostgreSQL Major Versions](#postgresql-major-versions).
 8. **Restarts.** `docker compose up -d --wait` recreates the containers that changed. The script ends when the containers are healthy and prints the version that is now running.
@@ -45,11 +45,11 @@ Each file is written to a temporary name in the same directory and renamed into 
 | -------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | Same as the new version                            | Left as is                                                                         |
 | Same as the recorded hash                          | Replaced; the old file goes to `.update/backup-<time>/`                            |
-| A `compose.yml` from any TMA Cloud version         | Replaced, whatever hash is recorded; the old file goes to `.update/backup-<time>/` |
+| Same as a version offered or shipped before        | Replaced, whatever hash is recorded; the old file goes to `.update/backup-<time>/` |
 | Different from all of these (you edited it)        | Kept; the new version is saved as `<name>.new` with a warning                      |
 | No recorded hash (install from before `update.sh`) | Replaced; the old file goes to `.update/backup-<time>/`                            |
 
-To replace edited files as well, run `TMA_FORCE=1 ./update.sh`. The edited copies are backed up first. While an edited `compose.yml` is kept, nothing new in it applies: PostgreSQL stays on its version.
+To replace edited files as well, run `TMA_FORCE=1 ./update.sh`. The edited copies are backed up first. While an edited `compose.yml` is kept, nothing new in it applies: PostgreSQL stays on its version. Once a file is up to date, its `.new` copy is deleted.
 
 Put local changes to the stack in `compose.override.yml` instead of `compose.yml`. Docker Compose merges it automatically, and updates never touch it:
 
@@ -65,11 +65,18 @@ services:
 
 Settings that were renamed keep their values under the new name: `NODE_ENV` becomes `APP_ENV`, and `AUDIT_WORKER_CONCURRENCY` becomes `WORKER_CONCURRENCY`. If `.env` already sets the new name, the old line is left alone and listed as unused. A copy of `.env` from before the change is saved in `.update/backup-<time>/`.
 
-Settings that the new `.env.example` has and `.env` lacks are added at the end of `.env` under `# Added by update.sh on <time>`, with the comment lines above each one. No other line is changed, so passwords and keys stay as they are. The script lists the renamed and added settings; review their values.
+Settings that the new `.env.example` has and `.env` lacks are added at the end of `.env` under `# Added by update.sh on <time>`, with the comment lines above each one. Existing values are not changed, so passwords and keys stay as they are. The script lists the renamed and added settings; review their values.
 
 Settings in `.env` that the new version no longer reads are listed as safe to remove. They are not removed.
 
-A copy of the current `.env.example` is kept in the install directory for its comments.
+The comments in `.env` that came with TMA Cloud are replaced with the current ones, and the settings are put in the order of the new `.env.example`:
+
+- Every setting keeps its value, character for character. The script compares them before it replaces the file.
+- Comments you wrote stay, above the setting they were written for.
+- Settings that `.env.example` does not have go to the end, under `# Not in .env.example`.
+- The comments are left as they are when `.env` has a value over several lines, a value that uses another setting (`$NAME`), Windows line endings, or a line that is not `KEY=value`.
+
+The previous `.env` is saved in `.update/backup-<time>/`. A copy of the current `.env.example` is kept in the install directory.
 
 ## PostgreSQL Major Versions
 
