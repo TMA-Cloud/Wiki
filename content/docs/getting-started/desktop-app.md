@@ -22,10 +22,11 @@ Download the installer for your system from the
 (`%LOCALAPPDATA%\TMA Cloud`), adds Start menu and desktop shortcuts, and registers an
 uninstaller in **Settings** → **Apps**. Nothing else is installed: Cloud Drive uses the Cloud
 Files support built into Windows 10 (version 1709) and later. For unattended installs,
-run the installer with `/S`.
+run the installer with `/S`; add `/NS` to leave the shortcuts out.
 
-**Linux.** The `.deb` pulls in FUSE 3 (for Cloud Drive) and the D-Bus library (for the
-saved sign-in).
+**Linux.** Both files are for 64-bit Intel and AMD PCs, on Ubuntu 22.04, Debian 12 or newer,
+or another system with glibc 2.35 or later. The `.deb` pulls in FUSE 3 (for Cloud Drive)
+and the D-Bus library (for the saved sign-in).
 
 **macOS.** Nothing else to install: Cloud Drive uses the NFS client built into macOS.
 
@@ -50,12 +51,12 @@ development packages (`libdbus-1-dev`, `libfuse3-dev`).
 To build the installers for the current system:
 
 ```bash
-cargo install cargo-packager --locked
 cargo xtask package
 ```
 
-They are written to `target/packages/`. Set `TMA_UPDATE_REPO=owner/repo` while building to
-take updates from another repository's releases, for example to test an update.
+They are written to `target/packages/`. The Linux ones run on the system they were
+built on and newer ones. Set `TMA_UPDATE_REPO=owner/repo` while building to take updates from
+another repository's releases, for example to test an update.
 
 ## Sign In
 
