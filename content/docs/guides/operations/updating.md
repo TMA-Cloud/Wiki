@@ -41,14 +41,15 @@ Each file is written to a temporary name in the same directory and renamed into 
 
 `setup.sh` and `update.sh` record the SHA-256 hash of each file they install in `.tma-manifest`. On the next update:
 
-| Current file                                       | Result                                                        |
-| -------------------------------------------------- | ------------------------------------------------------------- |
-| Same as the new version                            | Left as is                                                    |
-| Same as the recorded hash                          | Replaced; the old file goes to `.update/backup-<time>/`       |
-| Different from both (you edited it)                | Kept; the new version is saved as `<name>.new` with a warning |
-| No recorded hash (install from before `update.sh`) | Replaced; the old file goes to `.update/backup-<time>/`       |
+| Current file                                       | Result                                                                             |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Same as the new version                            | Left as is                                                                         |
+| Same as the recorded hash                          | Replaced; the old file goes to `.update/backup-<time>/`                            |
+| A `compose.yml` from any TMA Cloud version         | Replaced, whatever hash is recorded; the old file goes to `.update/backup-<time>/` |
+| Different from all of these (you edited it)        | Kept; the new version is saved as `<name>.new` with a warning                      |
+| No recorded hash (install from before `update.sh`) | Replaced; the old file goes to `.update/backup-<time>/`                            |
 
-To replace edited files as well, run `TMA_FORCE=1 ./update.sh`. The edited copies are backed up first.
+To replace edited files as well, run `TMA_FORCE=1 ./update.sh`. The edited copies are backed up first. While an edited `compose.yml` is kept, nothing new in it applies: PostgreSQL stays on its version.
 
 Put local changes to the stack in `compose.override.yml` instead of `compose.yml`. Docker Compose merges it automatically, and updates never touch it:
 
