@@ -14,6 +14,7 @@ Where to start when something goes wrong in TMA Cloud.
 - **[Redis Issues](/docs/debugging/redis-issues)** - Redis connection problems
 - **[Docker Issues](/docs/debugging/docker-issues)** - Docker deployment problems
 - **[OnlyOffice Issues](/docs/debugging/onlyoffice-issues)** - Document editing problems
+- **[TMA Office Issues](/docs/debugging/office-issues)** - Word documents that do not open or save in the browser
 
 ## Debugging Steps
 

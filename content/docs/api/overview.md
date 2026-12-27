@@ -43,6 +43,7 @@ Endpoints act on the caller's account rather than the individual login, so an ac
 - **[Sharing](/docs/api/sharing)** - Share links
 - **[Users](/docs/api/users)** - User management
 - **[OnlyOffice](/docs/api/onlyoffice)** - Document editing
+- **[Office](/docs/api/office)** - The pages that show and edit Word documents
 - **[Monitoring](/docs/api/monitoring)** - Health and metrics
 - **[Errors](/docs/api/errors)** - Error handling
 - **[Examples](/docs/api/examples)** - Code examples

@@ -9,6 +9,7 @@
     "audit-issues",
     "redis-issues",
     "docker-issues",
-    "onlyoffice-issues"
+    "onlyoffice-issues",
+    "office-issues"
   ]
 }

@@ -148,6 +148,32 @@ cargo run -p tma-server -- serve --with-worker
 
 This runs the API, the web app and the worker in one process. After changing the interface, run `trunk build` again in `apps/tma-cloud-web`; the server picks up the new build without a restart.
 
+#### 7. Word Documents in the Browser
+
+Word documents open in the browser with [TMA Office](https://github.com/TMA-Cloud/tma-office), a separate server. Docker Compose starts it for you; without it, build and run it yourself. You need curl and trunk 0.22.1:
+
+```bash
+git clone https://github.com/TMA-Cloud/tma-office.git
+cd tma-office
+cargo xtask pages --release
+cargo run --release -p tma-office
+```
+
+It listens on `127.0.0.1:3200` and has no settings. TMA Cloud looks for it at a fixed address:
+
+| `APP_ENV`     | Address                  |
+| ------------- | ------------------------ |
+| `production`  | `http://tma-office:3200` |
+| `development` | `http://127.0.0.1:3200`  |
+
+In production, add the name to the hosts file of the machine (`/etc/hosts`, or `C:\Windows\System32\drivers\etc\hosts`):
+
+```text
+127.0.0.1 tma-office
+```
+
+Without TMA Office everything else works, and opening a Word document in the browser shows "The document editor isn't running".
+
 ## Verification
 
 1. The server logs `Server listening` with the port

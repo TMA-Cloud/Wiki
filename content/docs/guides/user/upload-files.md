@@ -149,19 +149,20 @@ None of these keys act while you type in a text field such as search, or while a
 
 - All file types supported
 - MIME type detected from file content (magic bytes), or the type the browser or app sends when the content is not recognized
-- Preview for images; documents open in OnlyOffice when it is configured
+- Preview for images; Word documents open in TMA Office
 
 ### Document Editing and Viewers
 
-- **OnlyOffice Integration:** In the browser, opening a document (`.docx`, `.xlsx`, `.pptx`, and similar) edits it in OnlyOffice inside TMA Cloud when OnlyOffice is configured. **Open in tab** moves it to its own tab; **Close** returns to your files. One person edits a document at a time: while someone else has it open for editing (in the browser or the desktop app), it opens for viewing and TMA Cloud says who is editing
+- **Word documents:** In the browser, opening a `.docx`, `.docm`, `.dotx` or `.dotm` file edits it in TMA Office in a new tab. While someone else has it open for editing (in the browser or the desktop app), it opens for viewing and TMA Cloud says who is editing. A `.doc` or `.dot` file opens for viewing. See [Word Documents](/docs/guides/user/word-documents)
 - **Desktop app:** Opening any file (double-click, **Enter** or **Open**) opens it in the computer's app for its type (Word, Excel, Photos, and so on), never in the browser. Every save uploads back. Programs, scripts and shortcuts are not opened. See [Desktop App](/docs/getting-started/desktop-app#open-files-in-desktop-apps)
 - **Export / Save As (desktop app):** When a file opened in its desktop app is saved as a new file in the same folder (for example a `.pdf`, `.docx`, `.xlsx`, `.pptx`, `.csv`, or `.rtf`), the new file is uploaded as a separate file in the same cloud folder. A file saved anywhere else (for example Desktop or Documents) is not uploaded.
 - **Preview (desktop app):** Right-click an image → **Preview** to see it in the built-in viewer instead of its desktop app
 - **Image Viewing:** In the browser, opening an image shows it in the built-in viewer; the Left and Right arrow keys move to the previous and next image. Scroll (or pinch) to zoom at the pointer, drag to move around a zoomed image, double-click to zoom in or back out, and press **+**, **-** or **0** to zoom in, out or back to fit
-- **Other files:** In the browser, opening a file that has no viewer (a `.zip`, for example) shows the notice "No preview for .zip files. Use Download." instead of downloading it. Opening it again while the notice is up does not repeat it
+- **Other files:** In the browser, opening a file that has no viewer (a `.zip`, `.xlsx`, `.pptx` or `.pdf`, for example) shows a notice such as "No preview for .zip files. Use Download." instead of downloading it. Opening it again while the notice is up does not repeat it
 
 ## Related Topics
 
+- [Word Documents](/docs/guides/user/word-documents) - Edit Word files in the browser
 - [Manage Folders](/docs/guides/user/manage-folders) - Organize your files
 - [Starred Files](/docs/guides/user/starred-files) - Quick access to favorites
 - [Trash & Restore](/docs/guides/user/trash-restore) - Recover deleted files
