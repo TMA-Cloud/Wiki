@@ -1,5 +1,5 @@
 import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
-import { appName, gitConfig } from './shared';
+import { appName, gitConfig, websiteUrl } from './shared';
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 
@@ -30,6 +30,11 @@ export function baseOptions(): BaseLayoutProps {
         text: 'Documentation',
         url: '/docs',
         active: 'nested-url',
+      },
+      {
+        text: 'Website',
+        url: websiteUrl,
+        external: true,
       },
     ],
     githubUrl: `https://github.com/${gitConfig.user}`,

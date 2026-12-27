@@ -2,7 +2,8 @@
 
 Documentation site for [TMA Cloud](https://github.com/TMA-Cloud), built with [Fumadocs](https://fumadocs.dev) (Next.js, static export).
 
-**Live:** [Documentation Wiki](https://tma-cloud.github.io/Wiki/)
+**Live:** [Documentation Wiki](https://tma-cloud.github.io/Wiki/)\
+**TMA Cloud's website:** [tmacloud.dev](https://tmacloud.dev)
 
 ## Development
 
