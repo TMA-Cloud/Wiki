@@ -43,7 +43,11 @@ Some parts of the Site involve third-party services. Each has its own privacy po
 
 ### Hosting: GitHub Pages
 
-The Site and the changelog data at `tma-cloud.github.io/changelog/` are hosted on GitHub Pages, operated by GitHub, Inc. When you visit a GitHub Pages site, GitHub logs your IP address for security purposes, whether or not you are signed in to GitHub. The TMA Cloud project cannot see these logs. See the [GitHub Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) and the [GitHub General Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+The Site is hosted on GitHub Pages, operated by GitHub, Inc. When you visit a GitHub Pages site, GitHub logs your IP address for security purposes, whether or not you are signed in to GitHub. The TMA Cloud project cannot see these logs. See the [GitHub Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) and the [GitHub General Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+
+### Changelog: GitHub
+
+The changelog page loads the release notes from the TMA Cloud repository at `raw.githubusercontent.com`, also operated by GitHub, Inc. GitHub receives your IP address and standard browser information when you open that page. The [GitHub General Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies.
 
 ### Embedded videos: YouTube
 
