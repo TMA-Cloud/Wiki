@@ -21,6 +21,8 @@ The first document takes longer to open, because the browser downloads the edito
 
 The editor needs a browser with WebGPU or WebGL2. The viewer does not.
 
+Both follow the light or dark theme chosen in the web app.
+
 ## Edit a Document
 
 1. Open the document in the web app
