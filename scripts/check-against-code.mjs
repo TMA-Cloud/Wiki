@@ -245,10 +245,9 @@ for (const m of limits.matchAll(
   }
 }
 
-// 7. Version: image tags in examples match the workspace version (the changelog keeps history).
-const version = /^version = "([^"]+)"/m.exec(
-  read(join(REPO, 'Cargo.toml')),
-)?.[1];
+// 7. Version: image tags in examples name the latest release. Cargo.toml already has the next one.
+const version = JSON.parse(read(join(REPO, 'changelog/index.json'))).versions[0]
+  .version;
 for (const { id, text } of docPages.filter(
   (p) => !p.id.startsWith('changelog/'),
 )) {
@@ -257,7 +256,7 @@ for (const { id, text } of docPages.filter(
   )) {
     if ((m[1] ?? m[2]) !== version)
       problems.push(
-        `Version: ${id} shows ${m[0]}, but the workspace is ${version}`,
+        `Version: ${id} shows ${m[0]}, but the latest release is ${version}`,
       );
   }
 }

@@ -1,9 +1,5 @@
 import React from 'react';
-import {
-  CHANGE_GROUPS,
-  type ChangelogEntry,
-  type ChangelogReleaseFile,
-} from './changelogTypes';
+import type { ChangelogEntry, ChangelogRelease } from './changelogTypes';
 
 // Backticked spans become <code>; everything else stays text.
 function InlineCode({ text }: { text: string }) {
@@ -22,80 +18,59 @@ function InlineCode({ text }: { text: string }) {
   );
 }
 
-const entryText = (e: ChangelogEntry) => (typeof e === 'string' ? e : e.text);
-const isBreaking = (e: ChangelogEntry) => typeof e !== 'string' && !!e.breaking;
-
-function EntryList({ id, entries }: { id: string; entries: ChangelogEntry[] }) {
+function EntryList({ entries }: { entries: ChangelogEntry[] }) {
   // Breaking changes come first in their group; the rest keep their order.
   const sorted = [
-    ...entries.filter(isBreaking),
-    ...entries.filter((e) => !isBreaking(e)),
+    ...entries.filter((e) => e.breaking),
+    ...entries.filter((e) => !e.breaking),
   ];
   return (
     <ul className="changelogList">
       {sorted.map((entry, i) => (
-        <li key={`${id}-${i}`}>
-          {isBreaking(entry) ? (
-            <strong className="changelogBreaking">Breaking:</strong>
-          ) : null}{' '}
-          <InlineCode text={entryText(entry)} />
+        <li key={i}>
+          {entry.breaking ? (
+            <>
+              <strong className="changelogBreaking">Breaking:</strong>{' '}
+            </>
+          ) : null}
+          <InlineCode text={entry.text} />
         </li>
       ))}
     </ul>
   );
 }
 
-// The body of one release: notice, then grouped changes (or the flat list
-// older releases use), then any notes.
-export function ReleaseNotes({ release }: { release: ChangelogReleaseFile }) {
-  const groups = CHANGE_GROUPS.filter(
-    ([key]) => (release.groups?.[key]?.length ?? 0) > 0,
-  );
+// The body of one release: its notice, then its changes under their headings.
+export function ReleaseNotes({
+  version,
+  date,
+  release,
+}: {
+  version: string;
+  date: string;
+  release: ChangelogRelease;
+}) {
   return (
     <div>
-      <h3 style={{ marginBottom: 4 }}>
-        {release.tag}{' '}
-        {release.channel ? (
-          <span style={{ opacity: 0.8 }}>{`(${release.channel})`}</span>
-        ) : null}
-      </h3>
-      {release.date ? (
-        <p className="changelogDate">
-          Released <time dateTime={release.date}>{release.date}</time>
-        </p>
-      ) : null}
+      <h2>v{version}</h2>
+      <p className="changelogDate">
+        Released <time dateTime={date}>{date}</time>
+      </p>
 
       {release.notice ? (
         <p className="changelogNotice">
           <InlineCode text={release.notice} />
         </p>
-      ) : release.intro ? (
-        <p style={{ marginTop: 0 }}>{release.intro}</p>
       ) : null}
 
-      {groups.length
-        ? groups.map(([key, title]) => (
-            <section key={key}>
-              <h4 className="changelogGroup">{title}</h4>
-              <EntryList
-                id={`${release.tag}-${key}`}
-                entries={release.groups?.[key] ?? []}
-              />
-            </section>
-          ))
-        : null}
-      {!groups.length && release.items?.length ? (
-        <EntryList id={release.tag} entries={release.items} />
-      ) : null}
-
-      {release.spatialNotes ? (
-        <div style={{ marginTop: 18 }}>
-          <h4 style={{ marginBottom: 6 }}>Notes</h4>
-          <div style={{ whiteSpace: 'pre-wrap', opacity: 0.95 }}>
-            {release.spatialNotes}
-          </div>
-        </div>
-      ) : null}
+      {release.groups.map((group, i) => (
+        <section key={i}>
+          {group.title ? (
+            <h3 className="changelogGroup">{group.title}</h3>
+          ) : null}
+          <EntryList entries={group.entries} />
+        </section>
+      ))}
     </div>
   );
 }

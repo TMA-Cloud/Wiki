@@ -1,50 +1,50 @@
-import type { ChangelogIndexManifest } from './changelogTypes';
+import type {
+  ChangelogEntry,
+  ChangelogIndex,
+  ChangelogRelease,
+} from './changelogTypes';
 
-export function normalizeBaseUrl(raw: string): string {
-  const trimmed = (raw || '').trim();
-  if (!trimmed) return '';
-  return trimmed.endsWith('/') ? trimmed : `${trimmed}/`;
+// The release notes live in the app repo, and its main branch is read in the
+// browser, so a release needs no commit here.
+export const CHANGELOG_URL =
+  'https://raw.githubusercontent.com/TMA-Cloud/TMA/main/changelog/';
+export const CHANGELOG_PAGE =
+  'https://github.com/TMA-Cloud/TMA/tree/main/changelog';
+
+const BREAKING = '**Breaking:** ';
+
+function parseEntry(line: string): ChangelogEntry {
+  const text = line.slice(2);
+  return text.startsWith(BREAKING)
+    ? { text: text.slice(BREAKING.length), breaking: true }
+    : { text, breaking: false };
 }
 
-export function buildIndexUrl(baseUrl: string): string {
-  return `${normalizeBaseUrl(baseUrl)}index.json`;
+// `cargo xtask house` in the app repo keeps the files in this shape: "> " for
+// the notice, "## " for a group, and one line starting with "- " per change.
+export function parseRelease(markdown: string): ChangelogRelease {
+  const release: ChangelogRelease = { notice: '', groups: [] };
+  for (const line of markdown.split(/\r?\n/)) {
+    if (line.startsWith('> ')) {
+      release.notice = line.slice(2);
+    } else if (line.startsWith('## ')) {
+      release.groups.push({ title: line.slice(3), entries: [] });
+    } else if (line.startsWith('- ')) {
+      if (!release.groups.length) {
+        release.groups.push({ title: '', entries: [] });
+      }
+      release.groups.at(-1)?.entries.push(parseEntry(line));
+    }
+  }
+  return release;
 }
 
-export function semverParse(
-  version: string,
-): { major: number; minor: number; patch: number } | null {
-  const v = (version || '').trim().replace(/^v/i, '');
-  const parts = v.split('.');
-  if (parts.length < 1) return null;
-  // Handle pre-release suffixes like `2.0.6-beta` by parsing leading digits.
-  const major = parseInt(parts[0] ?? '0', 10);
-  const minor = parseInt(parts[1] ?? '0', 10);
-  const patch = parseInt(parts[2] ?? '0', 10);
-  if (
-    !Number.isFinite(major) ||
-    !Number.isFinite(minor) ||
-    !Number.isFinite(patch)
-  )
-    return null;
-  return { major, minor, patch };
-}
-
-export function semverCompare(a: string, b: string): number {
-  const pa = semverParse(a);
-  const pb = semverParse(b);
-  if (!pa || !pb) return 0;
-  if (pa.major !== pb.major) return pa.major - pb.major;
-  if (pa.minor !== pb.minor) return pa.minor - pb.minor;
-  return pa.patch - pb.patch;
-}
-
-export function chooseLatestByMajor(
-  index: ChangelogIndexManifest,
-  major: number,
-) {
-  const candidates = index.versions.filter(
-    (v) => semverParse(v.version)?.major === major,
-  );
-  candidates.sort((x, y) => semverCompare(y.version, x.version));
-  return candidates[0];
+// The versions under their major number, both in the order of the index.
+export function groupByMajor(versions: ChangelogIndex['versions']) {
+  const majors = new Map<string, ChangelogIndex['versions']>();
+  for (const v of versions) {
+    const major = v.version.split('.')[0] ?? '';
+    majors.set(major, [...(majors.get(major) ?? []), v]);
+  }
+  return [...majors];
 }

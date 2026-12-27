@@ -1,209 +1,79 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { chooseLatestByMajor, semverCompare } from './changelogRepo';
-import { useChangelogIndex, useChangelogRelease } from './changelogHooks';
+import { useState } from 'react';
+import {
+  CHANGELOG_PAGE,
+  CHANGELOG_URL,
+  groupByMajor,
+  parseRelease,
+} from './changelogRepo';
+import { useRemote } from './changelogHooks';
 import { ReleaseNotes } from './ReleaseNotes';
+import type { ChangelogIndex } from './changelogTypes';
 
-export function ChangelogOverview() {
-  const DEFAULT_CHANGELOG_BASE_URL = 'https://tma-cloud.github.io/changelog/';
-  const [selectedVersionTag, setSelectedVersionTag] = useState<string>('');
-  const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);
-  const dropdownRef = useRef<HTMLDivElement | null>(null);
+const parseIndex = (text: string) =>
+  (JSON.parse(text) as ChangelogIndex).versions;
 
-  const {
-    index,
-    loading: loadingIndex,
-    error: indexError,
-  } = useChangelogIndex(DEFAULT_CHANGELOG_BASE_URL);
-
-  const versionOptions = useMemo(() => {
-    if (!index) return [];
-    return [...index.versions].sort((a, b) =>
-      semverCompare(b.version, a.version),
-    );
-  }, [index]);
-
-  const preferredVersionTag = useMemo(() => {
-    if (!index) return '';
-    // `?version=4.0.1` (as the app links "What's new") opens that release.
-    const requested =
-      typeof window === 'undefined'
-        ? ''
-        : (new URLSearchParams(window.location.search).get('version') ?? '')
-            .trim()
-            .replace(/^v/i, '');
-    const asked = requested
-      ? index.versions.find((v) => v.version === requested)?.tag
-      : undefined;
-    if (asked) return asked;
-    if (index.latest) {
-      return (
-        index.versions.find((v) => v.version === index.latest)?.tag ??
-        index.versions[0]?.tag ??
-        ''
-      );
-    }
-    return index.versions[0]?.tag ?? '';
-  }, [index]);
-
-  const effectiveSelectedVersionTag = selectedVersionTag || preferredVersionTag;
-
-  const selectedVersion = useMemo(() => {
-    if (!versionOptions.length) return null;
-    return (
-      versionOptions.find((v) => v.tag === effectiveSelectedVersionTag) ||
-      versionOptions[0]
-    );
-  }, [effectiveSelectedVersionTag, versionOptions]);
-
-  const releaseFile = useMemo(() => {
-    if (!index || !effectiveSelectedVersionTag) return null;
-    return (
-      index.versions.find((v) => v.tag === effectiveSelectedVersionTag)?.file ??
-      null
-    );
-  }, [index, effectiveSelectedVersionTag]);
-
-  const {
-    release,
-    loading: loadingRelease,
-    error: releaseError,
-  } = useChangelogRelease(DEFAULT_CHANGELOG_BASE_URL, releaseFile);
-
-  const error = indexError || releaseError;
-
-  useEffect(() => {
-    if (!dropdownOpen) return;
-
-    function onMouseDown(e: MouseEvent) {
-      const el = dropdownRef.current;
-      if (!el) return;
-      if (e.target instanceof Node && el.contains(e.target)) return;
-      setDropdownOpen(false);
-    }
-
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') setDropdownOpen(false);
-    }
-
-    window.addEventListener('mousedown', onMouseDown);
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('mousedown', onMouseDown);
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [dropdownOpen]);
-
-  return (
-    <div className="changelogContainer">
-      <h2>Changelog</h2>
-
-      {error ? (
-        <div style={{ color: '#ffb3b3', marginBottom: 16 }}>
-          <strong>Error:</strong> {error}
-        </div>
-      ) : null}
-
-      {loadingIndex ? <p>Loading changelog index...</p> : null}
-
-      {index ? (
-        <>
-          <div style={{ marginBottom: 14 }}>
-            <div className="changelogDropdownWrapper" ref={dropdownRef}>
-              <button
-                type="button"
-                className="changelogDropdownButton"
-                aria-expanded={dropdownOpen}
-                onClick={() => setDropdownOpen((v) => !v)}
-              >
-                {selectedVersion ? (
-                  <>
-                    {selectedVersion.version}{' '}
-                    {selectedVersion.channel
-                      ? `(${selectedVersion.channel})`
-                      : ''}
-                  </>
-                ) : (
-                  ''
-                )}
-                <span className="changelogDropdownCaret" aria-hidden="true" />
-              </button>
-
-              {dropdownOpen ? (
-                <div className="changelogDropdownMenu" role="listbox">
-                  {versionOptions.map((v) => {
-                    const active = v.tag === effectiveSelectedVersionTag;
-                    return (
-                      <div
-                        key={v.tag}
-                        role="option"
-                        aria-selected={active}
-                        className={`changelogDropdownItem${active ? ' changelogDropdownItem--active' : ''}`}
-                        onClick={() => {
-                          setSelectedVersionTag(v.tag);
-                          setDropdownOpen(false);
-                        }}
-                      >
-                        {v.version} {v.channel ? `(${v.channel})` : ''}
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : null}
-            </div>
-          </div>
-
-          {loadingRelease ? <p>Loading release...</p> : null}
-
-          {release ? <ReleaseNotes release={release} /> : null}
-        </>
-      ) : null}
-    </div>
-  );
+// `?version=4.0.1` (as the app links "What's new") opens that release.
+function requestedVersion() {
+  if (typeof window === 'undefined') return '';
+  const query = new URLSearchParams(window.location.search);
+  return (query.get('version') ?? '').trim().replace(/^v/i, '');
 }
 
-export function ChangelogMajor({ major }: { major: number }) {
-  const DEFAULT_CHANGELOG_BASE_URL = 'https://tma-cloud.github.io/changelog/';
+export function ChangelogOverview() {
+  const [picked, setPicked] = useState('');
+  const index = useRemote(`${CHANGELOG_URL}index.json`, parseIndex);
 
-  const {
-    index,
-    loading: loadingIndex,
-    error: indexError,
-  } = useChangelogIndex(DEFAULT_CHANGELOG_BASE_URL);
+  const versions = index.data ?? [];
+  const wanted = picked || requestedVersion();
+  const selected = versions.find((v) => v.version === wanted) ?? versions[0];
+  const release = useRemote(
+    selected ? `${CHANGELOG_URL}${selected.version}.md` : null,
+    parseRelease,
+  );
 
-  const latest = useMemo(() => {
-    if (!index) return null;
-    return chooseLatestByMajor(index, major);
-  }, [index, major]);
-
-  const releaseFile = latest?.file ?? null;
-
-  const {
-    release,
-    loading: loadingRelease,
-    error: releaseError,
-  } = useChangelogRelease(DEFAULT_CHANGELOG_BASE_URL, releaseFile);
-
-  const error = indexError || releaseError;
-
+  const error = index.error || release.error;
   return (
     <div className="changelogContainer">
-      <h2>Changelog v{major}.x</h2>
-
       {error ? (
-        <div style={{ color: '#ffb3b3', marginBottom: 16 }}>
-          <strong>Error:</strong> {error}
-        </div>
+        <p role="alert">
+          The release notes could not be loaded ({error}). Read them{' '}
+          <a href={CHANGELOG_PAGE}>on GitHub</a>.
+        </p>
       ) : null}
 
-      {loadingIndex ? <p>Loading changelog index...</p> : null}
-      {index && !latest ? (
-        <p>No v{major}.x release notes are published yet.</p>
+      {selected ? (
+        <label className="changelogPicker">
+          Version
+          <select
+            value={selected.version}
+            onChange={(e) => setPicked(e.target.value)}
+          >
+            {groupByMajor(versions).map(([major, list]) => (
+              <optgroup key={major} label={`Version ${major}`}>
+                {list.map((v) => (
+                  <option key={v.version} value={v.version}>
+                    {v.version}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
       ) : null}
-      {loadingRelease ? <p>Loading release...</p> : null}
 
-      {release ? <ReleaseNotes release={release} /> : null}
+      {index.loading || release.loading ? (
+        <p>Loading release notes...</p>
+      ) : null}
+
+      {selected && release.data ? (
+        <ReleaseNotes
+          version={selected.version}
+          date={selected.date}
+          release={release.data}
+        />
+      ) : null}
     </div>
   );
 }

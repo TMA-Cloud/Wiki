@@ -3,10 +3,7 @@ import type { MDXComponents } from 'mdx/types';
 import { Callout } from './callout';
 import { GalleryCard } from './GalleryCard';
 import { YouTubeVideo } from './YouTubeVideo';
-import {
-  ChangelogMajor,
-  ChangelogOverview,
-} from './changelog/ChangelogOverview';
+import { ChangelogOverview } from './changelog/ChangelogOverview';
 
 export function getMDXComponents(components?: MDXComponents) {
   return {
@@ -15,7 +12,6 @@ export function getMDXComponents(components?: MDXComponents) {
     GalleryCard,
     YouTubeVideo,
     ChangelogOverview,
-    ChangelogMajor,
     ...components,
   } satisfies MDXComponents;
 }
