@@ -11,7 +11,7 @@ A top-level login — one with no `parent_user_id`. Owns the files, folders and 
 
 ## Admin / First User
 
-The first account created on a fresh deployment. Permanently stored in `app_settings.first_user_id`. Sees the Administration page in Settings and controls the server-wide policies, the storage bucket and the integrations. Separate from account ownership: every account is an owner, but only one is the admin.
+The first account created on a fresh deployment. Permanently stored in `app_settings.first_user_id`. Sees the Administration page in Settings and controls the server-wide policies, the storage bucket and the network settings. Separate from account ownership: every account is an owner, but only one is the admin.
 
 ## Audit Log
 

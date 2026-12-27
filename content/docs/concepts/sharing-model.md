@@ -73,7 +73,7 @@ http://your-domain.com/s/{token}
 
 ### Custom Share Domain
 
-Configure a custom share base URL in **Settings** → **Administration** → **Integrations** → **Share link address** (first user only).
+Configure a custom share base URL in **Settings** → **Administration** → **Network** → **Share link address** (first user only).
 
 When configured:
 

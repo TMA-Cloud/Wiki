@@ -60,7 +60,7 @@ or key. See [Word Documents](/docs/guides/user/word-documents).
 
 ### Custom Share Domain (Optional)
 
-Configure a share base URL in **Settings** → **Administration** → **Integrations** → **Share link address** (first user only). When
+Configure a share base URL in **Settings** → **Administration** → **Network** → **Share link address** (first user only). When
 configured, share links use the custom domain. The share domain blocks all routes
 except `/s/*`, `/health`, and `/metrics`.
 

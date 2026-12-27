@@ -10,7 +10,7 @@ Serve share links from their own domain (first user only).
 ### Configuration
 
 1. Navigate to **Settings** → **Administration**
-2. Open **Share link address** under **Integrations**
+2. Open **Share link address** under **Network**
 3. Enter custom base URL (e.g., `https://share.example.com`)
 4. Click **Save**
 
