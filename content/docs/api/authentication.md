@@ -372,7 +372,7 @@ While the cooldown is active. The rate limit answers without `retryAfterMs`:
 
 **Rate limiting:** 3 attempts per 10 minutes per IP and user.
 
-**Cooldown:** A 5-minute cooldown period is enforced between regenerations. It is checked before the code, so a refusal does not use up a backup code.
+**Cooldown:** A 5-minute cooldown period is enforced between regenerations. It is checked before the code, so a refusal does not use up a backup code. A wrong code does not start it.
 
 The apps offer to save the new codes as a file right after regeneration; the server never shows them again.
 

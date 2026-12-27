@@ -145,7 +145,12 @@ OnlyOffice callback data including `status`, `key`, `url`, and `forcesavetype`.
 }
 ```
 
-**Note:** A save that failed returns `error: 1`, so the Document Server knows its copy is the only one and keeps it. This covers storage errors, a save past the storage limit, and a save URL the server refuses. The failure is recorded as a failed `document.save` audit event with a `reason`. The document's edit lock is released only after the save. A missing or invalid callback token, or OnlyOffice not being configured, returns status `401` with `error: 1`.
+**Note:** A save that failed returns `error: 1`, so the Document Server knows its copy is the only one and keeps it. This covers storage errors, a save past the storage limit, and a save URL the server refuses. The failure is recorded as a failed `document.save` audit event with a `reason`. The document's edit lock is released only after the save. If the last save fails, the lock stays until a retry succeeds or its ten minutes run out. A missing or invalid callback token, or OnlyOffice not being configured, returns status `401` with `error: 1`.
+
+**Saves that come too late:** The document key ends with the content version the session opened. A session can lose its edit lock while its document is still open, for example when the server was unreachable for ten minutes. If someone else has then saved the file, or is editing it, the session's save does not replace the file:
+
+- With status 6, the callback returns `error: 1`. The document is still open and keeps the edits.
+- With status 2, the edits are saved beside the file as `name (conflicted copy date time)`, and the callback returns `error: 0`.
 
 ## Auto-Save
 
@@ -159,7 +164,7 @@ Documents are saved to storage periodically while being edited, not only when th
 4. The callback handler streams the current document through encryption to object storage, without loading the whole document into memory. After the database points at the new object, deletion of the old object is queued.
 5. When all users close the document (status 2 or 4), the app removes its schedule. A command response that says the document is no longer open also removes it.
 
-The same events drive the session's edit lock. A browser session's lock lasts ten minutes; each force-save tick and each status 1 callback (a user joined or left) renews it. Status 2 or 4, or a tick that finds the document closed, releases it. A browser that disappears without OnlyOffice noticing frees the file within ten minutes.
+The same events drive the session's edit lock. A browser session's lock lasts ten minutes; each force-save tick and each status 1 callback (a user joined or left) renews it. Status 2 with a successful save, status 4, or a tick that finds the document closed, releases it. A browser that disappears without OnlyOffice noticing frees the file within ten minutes.
 
 The command service is an OnlyOffice-supported server API. A successful command returns `error: 0`; `error: 4` means there are no changes to save, and `error: 1` that the document is no longer open. Other command and network errors are retried by the queue.
 

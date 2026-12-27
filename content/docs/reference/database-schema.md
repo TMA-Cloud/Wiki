@@ -88,6 +88,7 @@ Files and folders.
 | `aggregate_file_count`   | INTEGER     | Descendant file count maintained for folders             |
 | `aggregate_folder_count` | INTEGER     | Descendant folder count maintained for folders           |
 | `content_version`        | BIGINT      | Raised by every replace and OnlyOffice save, default 1   |
+| `editor_save`            | TEXT        | Last OnlyOffice save: `key@version` (migration 071)      |
 
 **Indexes:** `user_id`, `parent_id`, `created_at`, unique `(path, user_id, type)` where `path IS NOT NULL` (also used for lookups by `path`), `(user_id, accessed_at DESC)` where `deleted_at IS NULL`, `dek_kek_version` for encrypted files, `(deleted_at, id)` for bounded trash cleanup, covering indexes for active-file statistics and storage-usage reconciliation, and folder-list page indexes for name, modified time and last access. Listings sorted by size read the folder through one of those and sort it. No index holds the aggregate columns, so updating a folder's totals can be an in-place (HOT) update; the table's fillfactor is 90 to leave room on each page for them (migration `068_hot_folder_aggregates`).
 

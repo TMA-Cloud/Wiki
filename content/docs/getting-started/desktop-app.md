@@ -236,6 +236,8 @@ your next save does not overwrite theirs. Instead:
 - Your save is uploaded beside it as **name (conflicted copy date time)**, for example
   `Report (conflicted copy 2026-10-15 1946).xlsx`, so neither save is lost.
 - On Windows the file in the Cloud Drive folder goes back to their version.
+- The same happens to a document open in OnlyOffice in the browser, if it lost its mark as
+  yours meanwhile, for example because the server was unreachable for ten minutes.
 
 Open both and copy your changes across, then delete the conflicted copy. Saving several
 times while the file stays open never conflicts with your own earlier saves.

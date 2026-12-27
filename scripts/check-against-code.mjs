@@ -57,7 +57,7 @@ const PREFIX = [
   [/^routes\/files\//, '/api/files'],
   [/^routes\/(admin\/|subusers\.rs)/, '/api/user'],
   [/^routes\/(auth\/|sessions\.rs|mfa\.rs)/, '/api'],
-  [/^routes\/onlyoffice\.rs/, '/api/onlyoffice'],
+  [/^routes\/onlyoffice(\/|\.rs)/, '/api/onlyoffice'],
   [/^routes\/public_share\.rs/, '/s'],
 ];
 const served = new Set();

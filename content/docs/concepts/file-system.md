@@ -38,7 +38,7 @@ Everything else is allowed, including spaces, accents, emoji, the narrow no-brea
 
 Where a name has to become a Windows file, it is translated rather than refused:
 
-- **Folder ZIP downloads** replace `: * ? " < > |` with `_` and drop trailing dots and spaces in each entry, as browsers do for single downloads.
+- **Folder ZIP downloads** replace `: * ? " < > |` with `_` and drop trailing dots and spaces in each entry, as browsers do for single downloads. Files that end up with the same name are numbered, as in `photo (1).jpg`.
 - **The Cloud Drive** shows each reserved character, and a trailing dot or space, as the private-use character `U+F000` plus its code, the mapping Cygwin, WSL and Syncthing use. Renames and saves turn it back, so the stored name never changes. WSL and Git Bash show the original characters.
 
 ### Folder Depth

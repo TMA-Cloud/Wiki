@@ -876,7 +876,7 @@ The raw file content or a ZIP archive.
 
 Folder ZIPs are built as they stream. If the client disconnects, the server stops the archive and closes the storage and database resources it was using. A folder download does not block uploads or other operations on the account while it runs.
 
-Entry names in a ZIP replace `: * ? " < > |` and control characters with `_` and drop trailing dots and spaces, so the archive extracts on Windows. The stored names do not change. See [File Names](/docs/concepts/file-system#file-names).
+Entry names in a ZIP replace `: * ? " < > |` and control characters with `_` and drop trailing dots and spaces, so the archive extracts on Windows. The stored names do not change. A file whose name is already in the archive gets a number, as in `photo (1).jpg`; names that differ only in case count as the same. Folders with the same path become one. See [File Names](/docs/concepts/file-system#file-names).
 
 Single-file downloads accept an HTTP `Range` header and reply `206 Partial Content` with `Content-Range` for the requested bytes; the response advertises `Accept-Ranges: bytes`. Only the segments overlapping the range are read and decrypted. Folder/bulk downloads are streamed ZIP archives and do not support ranges.
 

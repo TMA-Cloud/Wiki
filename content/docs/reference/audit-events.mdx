@@ -62,7 +62,7 @@ Rows written by older versions may also hold `file.copy` and `file.delete.perman
 </Callout>
 
 - `document.open` - Document opened in OnlyOffice
-- `document.save` - Document saved from OnlyOffice. Failures record a `reason` of `storage_limit`, `save_failed`, or `blocked_url`
+- `document.save` - Document saved from OnlyOffice. Failures record a `reason` of `storage_limit`, `save_failed`, `blocked_url`, or `outdated` (someone else changed the file, and the document is still open). A save kept as a conflicted copy records `conflictedCopy: true`
 
 ## Admin Events
 
