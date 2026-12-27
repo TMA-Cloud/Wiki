@@ -49,7 +49,7 @@ Each file is written to a temporary name in the same directory and renamed into 
 | Different from all of these (you edited it)        | Kept; the new version is saved as `<name>.new` with a warning                      |
 | No recorded hash (install from before `update.sh`) | Replaced; the old file goes to `.update/backup-<time>/`                            |
 
-To replace edited files as well, run `TMA_FORCE=1 ./update.sh`. The edited copies are backed up first. While an edited `compose.yml` is kept, nothing new in it applies: PostgreSQL stays on its version. Once a file is up to date, its `.new` copy is deleted.
+To replace edited files as well, run `TMA_FORCE=1 ./update.sh`. The edited copies are backed up first. While an edited `compose.yml` is kept, nothing new in it applies: PostgreSQL stays on its version, and a new service such as `tma-office` is not added. Copy it from `compose.yml.new`; see [Service Missing From compose.yml](/docs/debugging/office-issues#service-missing-from-composeyml). Once a file is up to date, its `.new` copy is deleted.
 
 Put local changes to the stack in `compose.override.yml` instead of `compose.yml`. Docker Compose merges it automatically, and updates never touch it:
 

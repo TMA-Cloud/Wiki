@@ -115,6 +115,10 @@ Every account uses the password `demo-password`:
 | `editor@demo.test` | Sam Rivera  | Sub-user of Alex: download, upload, modify and share |
 | `viewer@demo.test` | Riley Chen  | Sub-user of Alex: download only                      |
 
+Word documents open when TMA Office runs beside the demo: in a checkout of
+[tma-office](https://github.com/TMA-Cloud/tma-office), run `cargo xtask pages` and
+`cargo run --release -p tma-office`.
+
 Alex's files cover documents, a spreadsheet, code, pictures and nested folders, with two
 starred items, a shared folder and a file in the trash. Storage is set in Settings >
 Storage, sign-up is open, and the upload limit is 2 GB.
@@ -219,7 +223,7 @@ The whole request path with nothing stubbed, against PostgreSQL, Redis and a buc
 - Upload, download (decrypted), replace, folders, search, stars, move, copy, trash
 - Upload size, storage and rate limits
 - Share links, their expiry, the public page, and unsharing
-- OnlyOffice tickets, callbacks and saves, against a stand-in Document Server
+- The document pages, passed on from a stand-in for TMA Office, and the page shown when it is not running
 - Scheduled cleanups, orphan review, and the import and key rotation commands
 
 A last test fails when a route the server registers was not answered successfully in any

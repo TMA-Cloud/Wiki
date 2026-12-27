@@ -79,12 +79,13 @@ Leave `FILE_ENCRYPTION_KEY` empty. Then:
 docker compose up -d
 ```
 
-Starts four services:
+Starts five services:
 
 - **App** (`tma-cloud-app`) - Main application
 - **PostgreSQL** (`tma-cloud-postgres`) - Database, PostgreSQL 19
 - **Redis** (`tma-cloud-redis`) - Caching layer
-- **Worker** (`tma-cloud-worker`) - File operations, maintenance, and OnlyOffice saves
+- **Worker** (`tma-cloud-worker`) - File operations and maintenance
+- **TMA Office** (`tma-cloud-office`) - Shows and edits Word documents in the browser. Only the app reaches it, on port 3200 inside the Compose network, so it has no published port, setting or volume. If it stops, the rest keeps working; see [TMA Office Issues](/docs/debugging/office-issues)
 
 Access at `http://localhost:3000` (or the `PORT` in `.env`). Inside the container the app always listens on 3000; `PORT` only changes the host side of the mapping.
 
@@ -111,7 +112,7 @@ Compose mounts a secret file with its host owner and mode; it does not apply `ui
 
 Back up `secrets/file_encryption_key` apart from database backups. See [Backups](/docs/guides/operations/backups#encryption-key).
 
-The worker has no health check, because it serves no HTTP. A crashed worker exits and the `unless-stopped` restart policy starts it again.
+The app and TMA Office have a health check. The worker has none, because it serves no HTTP. A crashed worker exits and the `unless-stopped` restart policy starts it again.
 
 The S3-compatible bucket is not set in `.env`. After the first account is created, connect it in **Settings** → **Storage**. See [Storage Bucket](/docs/guides/admin/storage-bucket).
 
@@ -174,6 +175,7 @@ On `SIGTERM` (sent by `docker compose down`, `stop`, and `restart`) the app stop
 
 ```bash
 docker inspect --format='{{.State.Health.Status}}' tma-cloud-app
+docker inspect --format='{{.State.Health.Status}}' tma-cloud-office
 ```
 
 **View Logs:**
@@ -182,12 +184,13 @@ docker inspect --format='{{.State.Health.Status}}' tma-cloud-app
 docker compose logs -f
 docker compose logs -f app
 docker compose logs -f worker
+docker compose logs -f tma-office
 ```
 
 **Container Stats:**
 
 ```bash
-docker stats tma-cloud-app tma-cloud-worker
+docker stats tma-cloud-app tma-cloud-worker tma-cloud-office
 ```
 
 ## Next Steps

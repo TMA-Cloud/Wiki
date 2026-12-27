@@ -49,10 +49,6 @@ There is nothing to configure and no separate process to run: audit writing is p
 - `share.access` - anonymous view of a share link
 - `share.download` - download through a share link
 
-### Document Events (OnlyOffice)
-
-- `document.open`, `document.save`
-
 ### Admin Events
 
 - `admin.settings.update`, `admin.settings.read`

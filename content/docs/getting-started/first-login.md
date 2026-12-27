@@ -35,7 +35,7 @@ The first user to sign up automatically becomes the **administrator** with the f
 - **Policies** - Sign-up, password changes, desktop-app-only access, hidden file extensions and Cloud Drive save-only
 - **Sessions and activity** - The session timeout and recently opened tracking
 - **Network** - Known proxies
-- **Integrations** - OnlyOffice and the share link address
+- **Integrations** - The share link address
 - **Maintenance** - Review orphaned files
 - **Server updates** - The update guide link in **Settings** → **Updates**
 

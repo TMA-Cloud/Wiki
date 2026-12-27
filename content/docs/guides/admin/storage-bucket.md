@@ -9,7 +9,7 @@ Connect the S3-compatible bucket that stores file contents (first user only).
 
 File contents are stored in an S3-compatible bucket. The bucket is not configured in `.env`; the first user enters it in **Settings**. Until a bucket is saved:
 
-- Uploads, downloads, ZIP downloads, and OnlyOffice file requests return `503` with the code `STORAGE_NOT_CONFIGURED`.
+- Uploads, downloads, and ZIP downloads return `503` with the code `STORAGE_NOT_CONFIGURED`.
 - The first user sees a banner with a **Set up storage** button. Other users see a banner asking them to contact the administrator.
 
 Sign-in, signup, and folder listings work without a bucket.

@@ -35,7 +35,7 @@ If the app logs `Cannot read FILE_ENCRYPTION_KEY_FILE (/run/secrets/file_encrypt
 
 ### Health Check Failing
 
-The worker has no health check, so only `tma-cloud-app` reports a health status.
+`tma-cloud-app` and `tma-cloud-office` report a health status. The worker has no health check. For `tma-cloud-office`, see [TMA Office Issues](/docs/debugging/office-issues).
 
 **Check:**
 

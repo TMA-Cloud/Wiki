@@ -197,8 +197,8 @@ Drive folder, TMA Cloud marks it as yours for editing:
 - On their computers the file is read-only, so Office opens it read-only instead of
   letting two people change it at once. If they open it from the desktop app, it tells
   them who is editing.
-- In the browser, the document opens for viewing only.
-- It works the other way round too: while someone edits a document in OnlyOffice in the
+- In the browser, a Word document opens for viewing only.
+- It works the other way round too: while someone edits a Word document in the
   browser, it is read-only in everyone's Cloud Drive and in other browsers, and the row
   says who is editing.
 - When you close the document, the file is free again within a few seconds.
@@ -236,8 +236,6 @@ your next save does not overwrite theirs. Instead:
 - Your save is uploaded beside it as **name (conflicted copy date time)**, for example
   `Report (conflicted copy 2026-10-15 1946).xlsx`, so neither save is lost.
 - On Windows the file in the Cloud Drive folder goes back to their version.
-- The same happens to a document open in OnlyOffice in the browser, if it lost its mark as
-  yours meanwhile, for example because the server was unreachable for ten minutes.
 
 Open both and copy your changes across, then delete the conflicted copy. Saving several
 times while the file stays open never conflicts with your own earlier saves.
@@ -396,9 +394,6 @@ The desktop app uses the same shortcuts as the browser. See [Keyboard Navigation
 - The desktop app continues to work because it sends the required HTTP header on its
   requests.
 - Share links (`/s/*`), `/health`, and `/metrics` still respond as normal.
-- The OnlyOffice file and callback endpoints also stay open, because the Document Server
-  calls them without the desktop header. Documents the desktop app opens in the browser
-  use a one-minute link, which is allowed too.
 - Browsers that open the main URL see a simple page stating that the instance is
   configured for desktop app access only.
 

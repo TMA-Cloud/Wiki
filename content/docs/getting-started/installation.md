@@ -29,7 +29,7 @@ No need to clone the repo. The setup script downloads `docker-compose.yml` and `
 curl -fsSL https://raw.githubusercontent.com/TMA-Cloud/TMA/main/setup.sh | bash
 ```
 
-This starts **app** (main API), **postgres**, **redis**, and **worker** (file operations, maintenance, and OnlyOffice saves) from `./tma-cloud`. Access it at `http://localhost:3000` or the `PORT` in `.env`.
+This starts **app** (main API), **postgres**, **redis**, **worker** (file operations and maintenance), and **tma-office** (Word documents in the browser) from `./tma-cloud`. Access it at `http://localhost:3000` or the `PORT` in `.env`.
 
 Verify
 
@@ -83,7 +83,7 @@ cp .env.example .env
 
 **Optional:**
 
-- `BACKEND_URL` - Public backend URL (for OnlyOffice)
+- `BACKEND_URL` - The address people open TMA Cloud at. See [Environment Variables](/docs/reference/environment-variables#application-configuration)
 
 #### 3. Create Database
 
@@ -193,7 +193,7 @@ Without TMA Office everything else works, and opening a Word document in the bro
 
 **Web app missing:** A `FRONTEND_NOT_BUILT` error means the server did not find the web app. Run `trunk build --release` in `apps/tma-cloud-web`, or set `WEB_DIST_DIR`.
 
-**OnlyOffice:** Configure it in **Settings** → **Administration** → **Integrations** (first user only). It needs `BACKEND_URL`.
+**Word documents:** "The document editor isn't running" means the server cannot reach TMA Office. See [TMA Office Issues](/docs/debugging/office-issues)
 
 **Background Worker:** Must run `tma-server worker` in production. See [Background Workers](/docs/guides/operations/background-workers).
 

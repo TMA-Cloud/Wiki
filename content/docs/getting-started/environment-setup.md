@@ -7,11 +7,11 @@ The settings a new install needs in `.env`. Every variable, with its full detail
 
 ## Application Configuration
 
-| Variable      | Required         | Default       | Description                   |
-| ------------- | ---------------- | ------------- | ----------------------------- |
-| `APP_ENV`     | No               | `development` | `production` or `development` |
-| `PORT`        | No               | `3000`        | App is served on              |
-| `BACKEND_URL` | Yes (OnlyOffice) | -             | Public backend URL            |
+| Variable      | Required | Default       | Description                   |
+| ------------- | -------- | ------------- | ----------------------------- |
+| `APP_ENV`     | No       | `development` | `production` or `development` |
+| `PORT`        | No       | `3000`        | App is served on              |
+| `BACKEND_URL` | No       | -             | Public backend URL            |
 
 ## Database Configuration
 

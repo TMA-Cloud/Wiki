@@ -46,7 +46,7 @@ Restoring and deleting permanently are separate, so a sub-user can recover mista
 
 Browsing is always allowed. Every sub-user can open folders, search, and see file details, even with nothing ticked.
 
-Opening a file (the image viewer, OnlyOffice, or a desktop app through the desktop app) needs **Download**, because each of these reads the file's contents. Without it, double-clicking a file shows "You don't have permission to open files".
+Opening a file (in the image viewer, in TMA Office, or in a computer app through the desktop app) needs **Download**, because each of these reads the file's contents. Without it, double-clicking a file shows "You don't have permission to open files".
 
 Two shortcuts are available above the list: **Select all** ticks every permission, **Clear all** unticks them.
 
