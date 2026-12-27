@@ -73,6 +73,27 @@ icon: Images
 </div>
 
 <div className="gallery-section">
+  <span className="gallery-section__label">Appearance</span>
+  <h2>The light theme</h2>
+  <div className="gallery-section__desc">
+    The sun or moon button in the top bar switches between the light and dark
+    themes.
+  </div>
+  <div className="gallery-grid gallery-grid--pair">
+    <GalleryCard
+      img="file-manager-light.png"
+      title="Grid view"
+      subtitle="Images show a thumbnail; badges mark starred and shared files"
+    />
+    <GalleryCard
+      img="admin-light.png"
+      title="Administration"
+      subtitle="User totals and the policies that apply to everyone"
+    />
+  </div>
+</div>
+
+<div className="gallery-section">
   <span className="gallery-section__label">Previews & editing</span>
   <h2>View and edit in the browser</h2>
   <div className="gallery-section__desc">
@@ -155,7 +176,7 @@ icon: Images
     <GalleryCard
       img="active-sessions.png"
       title="Active sessions"
-      subtitle="See every device, revoke any one, or sign out everywhere"
+      subtitle="See every device, sign out any one, or sign out all the others"
     />
     <GalleryCard
       img="admin-section.png"
