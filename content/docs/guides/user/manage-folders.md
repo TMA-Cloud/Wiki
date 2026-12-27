@@ -20,7 +20,7 @@ A folder name can be up to 255 characters and cannot contain `/`, `\` or control
 
 ### Nested Folders
 
-Open a folder, then create the new folder inside it. Folders can be nested to any depth.
+Open a folder, then create the new folder inside it. Folders can be nested up to 100 levels deep.
 
 ## Folder Operations
 

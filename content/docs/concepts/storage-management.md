@@ -70,7 +70,7 @@ Files are automatically encrypted. Encryption uses AES-256-GCM in Google Tink's 
 - **Copy:** Copy runs on the background worker. The object store copies ciphertext directly. Objects up to 5,000,000,000 bytes use one copy request; larger objects use multipart copy. Part size grows with object size so the copy stays within 10,000 parts. A logical copy reuses the source object's wrapped DEK because its ciphertext is unchanged.
 - **Deep copies:** The recursive plan is kept in a PostgreSQL temporary table. The application reads one cursor page at a time and runs up to 24 server-side copies at once; no file data passes through TMA Cloud.
 - **Share:** Share link downloads use the same bucket object keys and streaming decryption
-- **Folder ZIP:** Authenticated and public-share folder archives read database cursor pages and append one decrypted file stream at a time.
+- **Folder ZIP:** Authenticated and public-share folder archives read their entries in pages of 20,000 and append one decrypted file stream at a time.
 - **OnlyOffice save:** A callback writes to a new object key, rechecks replacement quota under row locks, and commits the metadata swap. The old object is then queued for deletion. A rejected or failed save leaves the old version intact and queues any unused new object for deletion.
 
 ### Key Configuration
@@ -102,6 +102,7 @@ Files are automatically encrypted. Encryption uses AES-256-GCM in Google Tink's 
 ### Cleanup
 
 - Trash cleanup frees space
+- Deleting for good removes the database rows first and queues their objects in the same transaction, so a file that is still listed always has its bytes. The queue tries an object for two weeks before it gives up
 - Automatic background processes handle trash, expired share links, audit logs, old sessions, expired quota reservations, expired file-operation results, leftover bulk-import manifests, change-feed entries older than a week, and a weekly recheck of stored folder totals
 - Failed uploads, replacements, and OnlyOffice saves queue unused storage objects for retryable deletion
 - Orphaned files are **not** removed automatically; an admin reviews and deletes them from **Settings** → **Administration** → **Maintenance** → **Review orphans**

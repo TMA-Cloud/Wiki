@@ -37,10 +37,12 @@ The worker must run in production. Without it, file operations, object cleanup a
 | `onlyoffice-forcesave`    | Sends force-save commands to the Document Server                                                                |
 | `orphan-maintenance`      | Runs admin-requested orphan scans and selected cleanup                                                          |
 | `account-file-operations` | Copies files, handles large moves and restores, performs permanent deletion, and continues sliced trash cleanup |
-| `object-cleanup`          | Deletes unreferenced or superseded object versions after upload, replace, or save errors                        |
+| `object-cleanup`          | Deletes objects of deleted files, and unreferenced or superseded ones after upload, replace, or save errors     |
 | `share-linking`           | Adds newly created items to the shares their parent folder belongs to                                           |
 
-Failed jobs retry with exponential backoff, up to a limit per queue. A job that is refused for a reason another try cannot change, such as a copy that would pass the storage limit or whose destination folder is gone, fails on the first attempt. A job left running past its time limit (for example because its worker crashed) is put back in the queue. Finished jobs are kept for a while (one hour to seven days, depending on the queue) and then removed.
+Failed jobs retry with exponential backoff, up to a limit per queue. A job that is refused for a reason another try cannot change, such as a copy that would pass the storage limit or whose destination folder is gone, fails on the first attempt. A worker marks each job it runs every 20 seconds. A job not marked for two minutes, because its worker crashed or was stopped, goes back in the queue, and so does one left running past its time limit. Finished jobs are kept for a while (one hour to 30 days, depending on the queue) and then removed.
+
+`object-cleanup` tries for two weeks, at most an hour apart: the job is the only record of what is left to delete.
 
 `account-file-operations` and `share-linking` use strict FIFO ordering per account, so two changes for one account cannot overtake each other while other accounts run at the same time. Copy jobs use their job ID as an idempotency key. A retry after a committed copy returns the original copied IDs from `file_operation_results` instead of creating another copy.
 
@@ -65,11 +67,11 @@ Schedules use UTC. The worker checks for due schedules every 20 seconds, and eac
 
 Start times are spread across the window rather than stacked on the same minutes. One worker runs these serially, so coinciding schedules only queue behind each other and put their database load on the same few minutes.
 
-Trash is read in batches of 500. Stored objects are deleted with the S3 multi-object API before their database rows are removed. One run is capped by batch count and runtime; if work remains, the worker queues another slice. If object deletion fails, the rows remain for retry.
+Trash is read in batches of 500. Each batch removes its database rows and queues its stored objects for `object-cleanup` in one transaction. One run is capped by batch count and runtime; if work remains, the worker queues another slice.
 
 Move-to-trash and restore requests stay synchronous for trees up to 1,000 items. Larger trees use `account-file-operations`. Copy, permanent delete, and Empty Trash always use that queue. The web request validates the selected roots and counts a tree when needed, but does not load every descendant or storage key into application memory.
 
-Copies are server-side: the object store copies each object, 24 at a time, and no file data passes through TMA Cloud. Permanent delete works through the tree in batches of 4,000, deleting each batch's objects (up to eight requests of 1,000 keys at once) before its rows.
+Copies are server-side: the object store copies each object, 24 at a time, and no file data passes through TMA Cloud. Permanent delete works through the tree in batches of 4,000, deleting each batch's rows and queueing its objects for `object-cleanup` in one transaction.
 
 Queued file endpoints return `202` and a `jobId`. The client polls `GET /api/files/jobs/:jobId` until the job completes or fails. Job status is account-scoped; a caller cannot read another account's result.
 

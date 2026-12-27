@@ -27,6 +27,7 @@ There is nothing to configure and no separate process to run: audit writing is p
 - `auth.logout`, `auth.logout_all`
 - `auth.session_revoked`, `auth.other_sessions_revoked`
 - `auth.password_change`
+- `auth.mfa_enable`, `auth.mfa_disable`, `auth.mfa_backup_codes`
 
 ### File Events
 

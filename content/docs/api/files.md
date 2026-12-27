@@ -275,7 +275,15 @@ The uploaded file object.
 **Errors:**
 
 - `400`: The file name breaks the [File Names](/docs/concepts/file-system#file-names) rule. The message is `Invalid file name`.
+- `413`: The form's text is over a [form limit](#form-limits). The message is `The upload form is too large`.
 - `404`: `parentId` is a file, a folder in another account, or a folder in the trash. The message is `Target folder not found`. The uploaded object is queued for deletion and no row is written.
+
+### Form Limits
+
+These apply to every upload form:
+
+- Text values and part names, file names included: 64 KiB each, 8 MiB together, and 20,000 values
+- The sender must deliver at least 64 KiB every 60 seconds, or the upload ends
 
 ## Bulk Upload Files
 
@@ -285,7 +293,7 @@ Upload multiple files at once using `multipart/form-data`.
 
 **Form Data:**
 
-- `files` - Files to upload (required). Each filename, and each folder in its relative path, must follow the [File Names](/docs/concepts/file-system#file-names) rule.
+- `files` - Files to upload (required), at most 5,000 in one request. Each filename, and each folder in its relative path, must follow the [File Names](/docs/concepts/file-system#file-names) rule.
 - `parentId` - Parent folder ID (optional). Must be a folder in the account that is not in the trash.
 - `relativePaths` - Optional. One value per file, same order as `files`. When present, the server uses these relative paths (e.g. `"MyFolder/sub/file.txt"`) to recreate folder structure under `parentId`.
 - `clientIds` - Optional. One value per file, same order as `files`. Echoed back in the response for easier client-side matching.
@@ -339,6 +347,8 @@ On success, returns a summary object. `files` contains created file records; `fa
 **Errors:**
 
 - `400`: A filename breaks the [File Names](/docs/concepts/file-system#file-names) rule. The message is `Invalid file name: <name>` and no file in the request is stored.
+- `413`: The form's text is over a [form limit](#form-limits). The message is `The upload form is too large`.
+- `413`: More than 5,000 files. The message is `Too many files in one upload`.
 - `400`: Every file failed. The message is the first file's error. When `parentId` is a file, a folder in another account or a folder in the trash, every file fails with `Target folder not found`.
 
 A folder in a relative path that breaks the rule fails only the files below it, with `Invalid folder name: <name>`. The other files are still stored.
@@ -413,6 +423,8 @@ Copy always returns `202`. The `account-file-operations` worker copies the tree 
 **Name conflicts:** Each copied file or folder at the top of the selection gets a unique name in the target folder when its name is already taken by an item of the same type, such as `document (1).pdf` or `Photos (1)`. Names are compared without regard to case. Items inside a copied folder keep their names.
 
 If one or more items are missing or in the trash, or the target folder is missing or in the trash, the endpoint returns `404` and nothing is queued.
+
+One copy can hold at most 100,000 files and folders, counting everything inside the selected folders. A larger one is refused with `A copy can hold at most 100000 items`. A copy that would nest folders more than 100 levels deep is refused too.
 
 The worker checks the target folder again before it copies any object, and once more in the transaction that writes the new rows. If the folder was moved to the trash while the job waited, the job fails with `Target folder not found` and nothing is copied.
 

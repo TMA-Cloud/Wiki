@@ -159,6 +159,9 @@ Excel, Photos, a PDF reader — never in the browser, and every save uploads bac
   **Settings** → **Desktop app**.
 - If the file is not in the Cloud Drive folder yet, the app says "Cannot open _name_:
   Cloud Drive has not caught up with it yet. Try again in a moment."
+- **Names the drive cannot show.** A file whose name, or whose folder's name, cannot be
+  used on this computer is refused with "Cannot open _name_ in a desktop app: its name or its folder's
+  can't be used on this computer."
 - **Blocked:** programs, scripts, installers and shortcuts (for example `.exe`, `.msi`,
   `.bat`, `.cmd`, `.ps1`, `.vbs`, `.js`, `.lnk`, `.reg`) are refused with "Programs and
   scripts can't be opened from the cloud. Download the file to run it."
@@ -295,7 +298,8 @@ The folder works like OneDrive's:
   any synced folder.
 - **While the app is closed** the folder stays. Folders you have opened still list, files
   already downloaded still open, and changes made to them upload when the app starts
-  again. A folder you have never opened, or a file not downloaded yet, shows "The cloud
+  again. If someone else saved the file meanwhile, yours goes up beside it as a
+  [conflicted copy](#when-someone-else-saved-first). A folder you have never opened, or a file not downloaded yet, shows "The cloud
   file provider is not running" until the app runs.
 - **Another account.** If a different account signs in, the previous account's synced
   files are removed from the folder. Anything not uploaded yet is kept in a
@@ -309,8 +313,15 @@ older versions **Settings** → **Desktop app** says so and the rest of the app 
 
 ### On Linux and macOS
 
-- **Only your account can read it.** The folder is owned by your user. On macOS the share
-  listens only on this computer (`127.0.0.1`), never on the network.
+- **Only your account can use it.** The folder is owned by your user, and other accounts on
+  the computer are refused. On macOS the share listens only on this computer
+  (`127.0.0.1`), never on the network.
+- **When a save fails,** for example because the server cannot be reached or the account is
+  full, the app you saved from shows an error on Linux; on macOS it does not, because the upload
+  starts after the file is closed. The save is kept in `TMA Cloud/unsaved` in the user's data folder and sent
+  again every 30 seconds, also after a restart. A save the server refuses waits longer
+  each time, up to an hour. If the file has a newer version by then, yours goes up as a
+  conflicted copy.
 - **Open files.** A file open from the drive is kept in `TMA Cloud/drive` in the user's
   cache folder while it is open. It is deleted once the file is closed (on macOS, a few
   seconds after the last write), and anything left by a crash is removed when the

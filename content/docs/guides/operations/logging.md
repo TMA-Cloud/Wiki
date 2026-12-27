@@ -68,7 +68,8 @@ and duration in milliseconds:
 
 - `5xx` responses are logged as errors and `4xx` as warnings; everything else is info.
 - Only the path is logged, never the query string, headers, cookies or body, so tokens
-  and passwords do not reach the log.
+  and passwords do not reach the log. A share link's path shows only the first four
+  characters of its token: `/s/AbCd…`.
 - `/health`, the favicon and the web app's static files are not logged.
 
 **Request ID:** A client or reverse proxy can send its own `X-Request-ID` (up to 128

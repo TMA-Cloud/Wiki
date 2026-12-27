@@ -29,7 +29,7 @@ When configured:
 
 - Share links use custom domain
 - Format: `http://share.example.com/s/{token}`
-- Share domain middleware blocks all routes except `/s/*`, `/health`, and `/metrics`
+- Share domain middleware blocks all routes except `/s/*`, `/health`, and `/metrics`, also when only one of the host names a known proxy forwards is the share domain
 
 ## Domain Isolation
 

@@ -7,7 +7,7 @@ Every request limit the TMA Cloud API applies, and what a refused request looks 
 
 ## Rate Limit Configuration
 
-Each limiter counts requests per IP address, per user, or both, in a fixed window. Counters live in the memory of each server process.
+Each limiter counts requests per network, per user, or both, in a fixed window. A network is one IPv4 address, or the first 64 bits of an IPv6 address, which one connection usually has to itself. Counters live in the memory of each server process.
 
 **Behind a reverse proxy:** add every proxy under **Settings** → **Administration** → **Known proxies** and restart the server. If the connecting proxy is not trusted, every request looks like it came from that proxy and all users share one bucket. See [Known Proxies](/docs/guides/admin/known-proxies). Sub-users count separately from their account owner, since keys use the individual login.
 
@@ -15,18 +15,24 @@ Each limiter counts requests per IP address, per user, or both, in a fixed windo
 
 ### Authentication Limiter
 
-- **Limit:** 25 requests per 15 minutes per IP/email combination. Changing a password sends no email, so it is limited per IP.
+- **Limit:** 25 requests per 15 minutes per network and email. The email is compared without regard to letter case. Changing a password sends no email, so it is limited per network.
 - **Endpoints:**
   - `POST /api/login`
   - `POST /api/signup`
   - `POST /api/change-password`
 
+### Sign-up Limiter
+
+- **Limit:** 30 sign-ups per 60 minutes per network, across all emails.
+- **Endpoint:** `POST /api/signup`
+- **Error:** `Too many sign-ups from this network, please try again later`
+
 ### Failed Login Limiters
 
-Two more limits apply to `POST /api/login` and count only failed attempts (any response with status 400 or above). A successful login does not use up the allowance.
+Two more limits apply to `POST /api/login` and count only failed attempts (any response with status 400 or above). An attempt is counted when it starts and given back when it succeeds, so many attempts at once cannot get past the limit.
 
-- **Per IP:** 100 failed logins per 15 minutes from one IP address, across all emails. Limits one client trying many accounts.
-- **Per account:** 20 failed logins per 15 minutes for one email, across all IP addresses. Limits many clients trying one account.
+- **Per network:** 100 failed logins per 15 minutes from one network, across all emails. Limits one client trying many accounts.
+- **Per account:** 20 failed logins per 15 minutes for one email, across all networks. Limits many clients trying one account.
 
 A login that requires MFA and is sent without a code returns `400 MFA code required`, which counts as one failure.
 
@@ -111,7 +117,7 @@ When a rate limit is exceeded:
 }
 ```
 
-The sentence is in both fields; `error` is not a code here. The failed login limiters use their own sentences: `Too many failed sign-in attempts from this network, please try again later` (per IP) and `Too many failed sign-in attempts for this account, please try again later` (per account).
+The sentence is in both fields; `error` is not a code here. The failed login limiters use their own sentences: `Too many failed sign-in attempts from this network, please try again later` (per network) and `Too many failed sign-in attempts for this account, please try again later` (per account).
 
 The backup-code cooldown is separate from the limiter above it and answers in the normal shape, with the remaining wait included:
 

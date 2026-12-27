@@ -28,6 +28,7 @@ What the administrator sees of two-factor authentication, and how users set it u
 ### User-Initiated
 
 - Users enable MFA themselves in **Settings** → **Security** → **Two-factor authentication** → **Manage**
+- Setup must start within 10 minutes of signing in; after that the app asks the user to sign in again
 - QR code generation, with the secret shown for manual entry and a copy button
 - Verification with a 6-digit code required before enabling
 - Backup codes are shown after MFA is enabled. The browser downloads them as a text file at once; the desktop app offers **Save as file**, and **Copy all** copies them
@@ -47,7 +48,7 @@ What the administrator sees of two-factor authentication, and how users set it u
 - File name: `mfa-backup-codes_TMA-Cloud_YYYY-MM-DD.txt`
 - Each code is single-use. Codes are 8 characters drawn from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` and contain no dashes
 - Ten codes, printed in numbered brackets and separated into groups of 5
-- Regenerate to replace all existing codes. The app asks for confirmation first
+- Regenerate to replace all existing codes. The app asks for a 6-digit code or an unused backup code first
 - Cooldown: 5 minutes between regenerations; the button shows the time left
 - Rate limit: 3 attempts per 10 minutes
 

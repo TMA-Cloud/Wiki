@@ -26,6 +26,7 @@ Share links provide public access to files and folders without requiring authent
 - **Download:** Files can be downloaded via share link
 - **Own items only:** A link can only be created for files and folders in the caller's account that are not in Trash. A request that includes any other ID returns **404 Not Found** and creates no link
 - **Trash:** An item in Trash is not reachable through a link. Trashing the shared file or folder makes the link return **404 Not Found**; trashing an item inside a shared folder removes it from the listing and blocks its download. The link rows are kept, so restoring the item makes it reachable again, until the link expires
+- **Moved out:** Moving an item out of a shared folder takes it, and everything in it, off that folder's link. The same happens when an item is restored to a place outside the shared folder. An item with a link of its own keeps that link
 
 ## Accessing Shared Content
 
@@ -80,7 +81,7 @@ When configured:
 http://share.your-domain.com/s/{token}
 ```
 
-Share domain middleware blocks all routes except `/s/*`, `/health`, and `/metrics`.
+Share domain middleware blocks all routes except `/s/*`, `/health`, and `/metrics`. It looks at the `Host` header and at every name a known proxy sends in `X-Forwarded-Host`; one of them being the share domain is enough.
 
 ## Link Expiration
 

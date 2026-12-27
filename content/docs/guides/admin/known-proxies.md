@@ -31,7 +31,7 @@ An empty list disables forwarded client IP handling.
 
 - Enter the address of nginx, Traefik, Cloudflare Tunnel, or the load balancer that connects to the backend. Do not enter client addresses.
 - If **Sessions** shows the same address for every user, that address is the proxy's.
-- Add every proxy in a multi-proxy chain.
+- Add every proxy in a multi-proxy chain. Several `X-Forwarded-For` headers are read as one list, and the client is the last address in it that is not a known proxy.
 - Prefer exact IP addresses. Use a CIDR range only when proxy addresses cannot be kept stable.
 - Hostnames are resolved when the backend starts. A hostname that cannot be resolved is not trusted.
 

@@ -141,7 +141,9 @@ before a create, rename or save. This is the mapping Cygwin, WSL and Syncthing u
 name survives the round trip unchanged.
 
 **Drive permissions.** On Windows the drive is a folder in the user's profile and has that
-folder's permissions. On Linux and macOS it is owned by the user who runs the app.
+folder's permissions. On Linux and macOS it is owned by the user who runs the app, and other
+accounts on the computer are refused. On macOS the app checks which account the system names
+in each NFS request, and only the drive's owner and root get an answer.
 
 **Concurrent saves.** Creating a file or folder is serialized per path, so an app's
 0-byte placeholder and the real content resolve to one file on the server. Saves to
@@ -149,7 +151,9 @@ different paths do not wait for each other.
 
 **Local staging.** On Linux and macOS, reads and writes stage through files in
 `TMA Cloud/drive` in the user's cache folder. Staging files are deleted when their handle
-closes, and any left by a crash are removed when the drive next starts, once over an hour old. Cloud Files on Windows
+closes, and any left by a crash are removed when the drive next starts, once over an hour old.
+A save the server did not take moves to `TMA Cloud/unsaved` in the user's data folder and is
+sent again; see [On Linux and macOS](/docs/getting-started/desktop-app#on-linux-and-macos). Cloud Files on Windows
 streams downloads straight into the placeholder and stages nothing.
 
 ## Data Flow

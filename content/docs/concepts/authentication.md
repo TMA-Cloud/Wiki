@@ -18,9 +18,9 @@ TMA Cloud supports multiple authentication methods:
 ### Multi-Factor Authentication (MFA)
 
 - TOTP-based (Time-based One-Time Password), 30-second steps
-- QR code setup
+- QR code setup, within 10 minutes of signing in
 - Optional per-user
-- Backup codes as fallback: 10 codes, 8 characters each, single-use, stored hashed and replaceable
+- Backup codes as fallback: 10 codes, 8 characters each, single-use, stored hashed. Replacing them needs a current code
 - Replay-protected: the time step a code belongs to is recorded, and a step that has already been spent is refused. Only the current step and the one before it are accepted, so a code is valid for at most one minute and only once
 
 ## Session Management
@@ -54,7 +54,7 @@ The first user sets the window under **Settings** → **Administration** → **S
 ## Security Features
 
 - **Token Versioning:** Invalidate all tokens on logout-all
-- **Rate Limiting:** 25 login/signup attempts per 15 minutes per IP/email; failed logins also limited to 100 per 15 minutes per IP and 20 per 15 minutes per account; MFA verify/disable 5 attempts per minute; backup code regeneration 3 attempts per 10 minutes with 5-minute cooldown. See [Rate Limits](/docs/reference/rate-limits)
+- **Rate Limiting:** 25 login/signup attempts per 15 minutes per network and email; 30 sign-ups per hour per network; failed logins also limited to 100 per 15 minutes per network and 20 per 15 minutes per account; MFA verify/disable 5 attempts per minute; backup code regeneration 3 attempts per 10 minutes with 5-minute cooldown. See [Rate Limits](/docs/reference/rate-limits)
 - **Login Timing:** Unknown emails and accounts with no password still run a bcrypt comparison, so response time does not reveal which emails have accounts
 - **Audit Logging:** All authentication events logged
 - **Password Change:** When enabled by the admin, users change their own password from **Settings** → **Security**. Two gates apply before the change is accepted: the session must be less than 10 minutes old, and an MFA or backup code is required when MFA is on. On success every session and token for that login is invalidated

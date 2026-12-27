@@ -24,6 +24,9 @@ Create shareable links for files and folders in TMA Cloud.
 Anything you add to the folder later by upload, new folder, copy, or move is
 included in the share automatically, including items in subfolders.
 
+An item you move out of the shared folder is no longer reachable through the
+folder's link.
+
 If something inside a shared folder is not part of its share (for example it was
 unshared on its own), right-click it → **Link to folder share** to add it back to
 the folder's link. No new link is made.

@@ -145,7 +145,7 @@ OnlyOffice callback data including `status`, `key`, `url`, and `forcesavetype`.
 }
 ```
 
-**Note:** The callback returns `error: 0` even when a save failed, because OnlyOffice repeats any other answer and a repeat would fail the same way. The server log has the reason. A save that would take the account past its storage limit returns `error: 1`. A missing or invalid callback token, or OnlyOffice not being configured, returns status `401` with `error: 1`.
+**Note:** A save that failed returns `error: 1`, so the Document Server knows its copy is the only one and keeps it. This covers storage errors, a save past the storage limit, and a save URL the server refuses. The failure is recorded as a failed `document.save` audit event with a `reason`. The document's edit lock is released only after the save. A missing or invalid callback token, or OnlyOffice not being configured, returns status `401` with `error: 1`.
 
 ## Auto-Save
 

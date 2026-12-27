@@ -41,6 +41,10 @@ Where a name has to become a Windows file, it is translated rather than refused:
 - **Folder ZIP downloads** replace `: * ? " < > |` with `_` and drop trailing dots and spaces in each entry, as browsers do for single downloads.
 - **The Cloud Drive** shows each reserved character, and a trailing dot or space, as the private-use character `U+F000` plus its code, the mapping Cygwin, WSL and Syncthing use. Renames and saves turn it back, so the stored name never changes. WSL and Git Bash show the original characters.
 
+### Folder Depth
+
+Folders can be nested up to 100 levels deep. Creating, uploading, moving or copying anything below that is refused with `Folders can be at most 100 levels deep`.
+
 ### Name Clashes
 
 A new folder or a rename cannot take a name that another file or folder in the same folder already has. Letter case is ignored, as in Explorer and Finder, so `Report.pdf` and `report.PDF` clash, and a file and a folder cannot share a name. Items in the trash do not count. The server refuses the request with `409`, and the New folder and Rename dialogs say so before sending.
@@ -66,7 +70,7 @@ Copies, moves and pastes keep both instead, giving the new item a numbered name 
 - **Streaming:** Files streamed without loading into memory
 - **Upload:** Files encrypted and streamed directly to the bucket
 - **Download:** Files streamed from storage to client; single-file downloads support HTTP `Range` (partial content) for seeking
-- **ZIP Archives:** Archive entries are read through a database cursor and streamed one at a time, keeping database pages and open storage streams bounded. Trees of up to 20,000 entries are read at the start so the database connection is released right away; larger trees are limited by `DB_HELD_CURSOR_LIMIT`. Each entry already carries its wrapped data key, so no per-file key lookup is made. The archive stops when the client disconnects
+- **ZIP Archives:** The list of entries is read in pages of 20,000, and no database connection is held between pages, so a slow download holds up no other. Entries are streamed one at a time. Each entry already carries its wrapped data key, so no per-file key lookup is made. The archive stops when the client disconnects
 
 ### Performance
 

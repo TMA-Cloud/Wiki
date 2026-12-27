@@ -338,6 +338,7 @@ Background jobs (migration 055). Workers claim rows with `FOR UPDATE SKIP LOCKED
 | `expire_seconds`          | INTEGER     | An `active` job older than this is put back in the queue             |
 | `start_after`             | TIMESTAMPTZ | Earliest time the job may run                                        |
 | `started_at`              | TIMESTAMPTZ | When the current attempt started                                     |
+| `heartbeat_at`            | TIMESTAMPTZ | When its worker last marked the job as running (migration 070)       |
 | `completed_at`            | TIMESTAMPTZ | When the job finished                                                |
 | `keep_seconds`            | INTEGER     | How long a finished row is kept before it is removed (default 86400) |
 | `output`                  | JSONB       | Result, read by `GET /api/files/jobs/:jobId`                         |

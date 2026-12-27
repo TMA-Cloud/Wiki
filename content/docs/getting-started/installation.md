@@ -75,7 +75,7 @@ cp .env.example .env
 
 **Required variables:**
 
-- `JWT_SECRET` - Secret key for JWT tokens
+- `JWT_SECRET` - Secret key for JWT tokens, for example from `openssl rand -hex 32`. In production the server does not start with the sample value
 - `FILE_ENCRYPTION_KEY` - Random 32-byte key used to encrypt stored files (generate with `openssl rand -base64 32`)
 - `DATABASE_URL` - Database connection, e.g. `postgresql://postgres:password@localhost:5432/tma_cloud_storage`
 - `REDIS_URL` - Redis connection, e.g. `redis://:password@localhost:6379/0`

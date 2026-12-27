@@ -53,7 +53,7 @@ The user object for the created account. `permissions` is empty here; [Profile](
 
 **Note:** The JWT token is set as an httpOnly cookie named `token`.
 
-**Rate limiting:** 25 attempts per 15 minutes per IP/email.
+**Rate limiting:** 25 attempts per 15 minutes per network and email, and 30 sign-ups per hour per network. See [Rate Limits](/docs/reference/rate-limits#sign-up-limiter).
 
 ## Login
 
@@ -104,7 +104,7 @@ The authenticated user's object, including `isSubUser` and the login's `permissi
 - `400 MFA code required` - The account has MFA and no `mfaCode` was sent.
 - `401 Invalid MFA code`
 
-**Rate limiting:** 25 attempts per 15 minutes per IP/email. Failed attempts are also limited to 100 per 15 minutes per IP and 20 per 15 minutes per email. See [Rate Limits](/docs/reference/rate-limits#failed-login-limiters).
+**Rate limiting:** 25 attempts per 15 minutes per network and email. Failed attempts are also limited to 100 per 15 minutes per network and 20 per 15 minutes per email. See [Rate Limits](/docs/reference/rate-limits#failed-login-limiters).
 
 ## Logout
 
@@ -190,7 +190,7 @@ On success, all existing sessions and tokens are invalidated. The user must log 
 
 Failed attempts are recorded as `auth.password_change` audit events with a `reason` in the metadata.
 
-**Rate limiting:** 25 attempts per 15 minutes per IP.
+**Rate limiting:** 25 attempts per 15 minutes per network.
 
 ## Profile
 
@@ -246,7 +246,7 @@ Get the MFA status for the current authenticated user.
 
 ### POST `/api/mfa/setup`
 
-Generate an MFA secret and a corresponding QR code for setup in an authenticator app.
+Generate an MFA secret and a corresponding QR code for setup in an authenticator app. The session must be less than 10 minutes old, so a session someone else got hold of cannot lock the user out.
 
 **Response:**
 
@@ -256,6 +256,10 @@ Generate an MFA secret and a corresponding QR code for setup in an authenticator
   "qrCode": "data:image/png;base64,..."
 }
 ```
+
+**Error cases:**
+
+- `403 For your security, please log in again before turning on two-factor authentication.` - The session is older than 10 minutes. Recorded as a failed `auth.mfa_enable` audit event.
 
 **Rate limiting:** General API limit (30,000 per 15 minutes per user).
 
@@ -328,6 +332,18 @@ Disable MFA for the user's account. Requires a valid MFA code (either TOTP or a 
 
 Regenerate MFA backup codes, which invalidates all existing backup codes. Returns 10 fresh codes. The delete and insert share one transaction, so a failure part-way leaves the previous codes usable.
 
+**Request Body:**
+
+```json
+{
+  "code": "123456"
+}
+```
+
+**Validation:**
+
+- `code`: Required. A 6-digit TOTP string or an 8-character backup code.
+
 **Response:**
 
 ```json
@@ -337,6 +353,11 @@ Regenerate MFA backup codes, which invalidates all existing backup codes. Return
 ```
 
 **Backup code format:** 8 characters drawn from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` — uppercase letters and digits with the ambiguous `0 O 1 I L` removed. The web UI strips dashes from its MFA input fields, so a user may type `ABCD-EFGH`, but an API client must send `ABCDEFGH`.
+
+**Error cases:**
+
+- `400 Verification code required to regenerate backup codes` - No `code` was sent.
+- `400 Invalid verification code`
 
 **Error Response (429 Too Many Requests):**
 
@@ -351,7 +372,7 @@ While the cooldown is active. The rate limit answers without `retryAfterMs`:
 
 **Rate limiting:** 3 attempts per 10 minutes per IP and user.
 
-**Cooldown:** A 5-minute cooldown period is enforced between regeneration attempts.
+**Cooldown:** A 5-minute cooldown period is enforced between regenerations. It is checked before the code, so a refusal does not use up a backup code.
 
 The apps offer to save the new codes as a file right after regeneration; the server never shows them again.
 

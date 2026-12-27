@@ -16,7 +16,7 @@ Overall security architecture and practices in TMA Cloud.
 
 ### Token Security
 
-- **JWT Tokens:** Signed and verified
+- **JWT Tokens:** Signed and verified. In production the server does not start with the `JWT_SECRET` of the sample `.env`
 - **httpOnly Cookies:** Page scripts cannot read the session token, so an injected script cannot steal it
 - **Expiration:** Tokens expire after the idle window and are reissued while in use
 - **Versioning:** Signing out everywhere or changing the password invalidates every older token
@@ -25,6 +25,7 @@ Overall security architecture and practices in TMA Cloud.
 
 - **Active Session Management:** View device, current reported IP, heartbeat-based online status, and revoke sessions
 - **Logout All:** Invalidate all tokens
+- **Two-factor changes:** Turning MFA on needs a session less than 10 minutes old. Turning it off, and getting new backup codes, needs a current code
 - **Idle Expiry:** Sessions end after an inactivity window (30 days by default)
 - **CSRF:** State-changing requests must carry `X-Requested-With: XMLHttpRequest`. See [API Overview](/docs/api/overview#csrf-header)
 
@@ -119,7 +120,7 @@ The bucket is configured in **Settings** → **Storage** by the first user. See 
 
 ### Rate Limiting
 
-Separate limits apply to sign-in, uploads and the general API. See [Rate Limits](/docs/reference/rate-limits).
+Separate limits apply to sign-in, sign-up, uploads and the general API. See [Rate Limits](/docs/reference/rate-limits).
 
 ### Forwarded Client IPs
 
@@ -147,6 +148,7 @@ The backend ignores forwarded client IP headers unless the connecting reverse pr
 
 - **Secret Masking:** Passwords, tokens and keys are redacted from request logs and audit metadata
 - **Structured Logs:** One JSON object per line with `LOG_FORMAT=json`
+- **Share Links:** The access log shows only the first four characters of a share link's token
 - **Request Tracking:** Each request's access log line carries its request ID, which is echoed in `X-Request-ID`
 
 ## Security Headers

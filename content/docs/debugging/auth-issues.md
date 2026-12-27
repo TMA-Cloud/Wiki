@@ -13,7 +13,7 @@ Fix sign-in, two-factor, session and sub-user permission problems.
 
 1. The email and password are correct; the server answers "Invalid credentials" for both a wrong password and an unknown email
 2. For a new account, **Allow sign-up** is on
-3. Check for rate limiting (25 attempts per 15 minutes per IP and email). Failed logins are also limited to 100 per 15 minutes per IP and 20 per 15 minutes per account; the second can be reached by someone else trying the same email, and clears after 15 minutes
+3. Check for rate limiting (25 attempts per 15 minutes per network and email). Failed logins are also limited to 100 per 15 minutes per network and 20 per 15 minutes per account; the second can be reached by someone else trying the same email, and clears after 15 minutes
 4. For MFA: verify/disable limited to 5 attempts per minute
 
 ### MFA Issues
@@ -31,6 +31,7 @@ Fix sign-in, two-factor, session and sub-user permission problems.
 4. Backup codes are 8 characters and contain no dashes. The login and MFA-disable fields strip any dashes you type, so `ABCD-EFGH` and `ABCDEFGH` both work in the app but a direct API call is compared as sent, so send the code without separators
 5. A backup code works once. Check the remaining count under **Settings** → **Security**; regenerating replaces all ten and invalidates the old set
 6. If rate-limited, wait one minute and retry
+7. "For your security, please log in again before turning on two-factor authentication.": the session is older than 10 minutes. Sign out, sign in and start again
 
 ### Password Rejected When Setting It
 

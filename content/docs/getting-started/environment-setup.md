@@ -41,10 +41,10 @@ The server does not start without `REDIS_URL`, but it keeps running while Redis 
 
 ## Authentication
 
-| Variable                 | Required | Default | Description                                     |
-| ------------------------ | -------- | ------- | ----------------------------------------------- |
-| `JWT_SECRET`             | Yes      | -       | Secret key for JWT tokens                       |
-| `FORCE_INSECURE_COOKIES` | No       | `false` | If `true`, the auth cookie has no `Secure` flag |
+| Variable                 | Required | Default | Description                                             |
+| ------------------------ | -------- | ------- | ------------------------------------------------------- |
+| `JWT_SECRET`             | Yes      | -       | Secret key for JWT tokens, 32 random characters or more |
+| `FORCE_INSECURE_COOKIES` | No       | `false` | If `true`, the auth cookie has no `Secure` flag         |
 
 Configure reverse proxy trust after the first login under **Settings** → **Administration** → **Known proxies**. See [Known Proxies](/docs/guides/admin/known-proxies). The session timeout and **Recently opened** tracking are set there too; see [Session Timeout and Recently Opened](/docs/guides/admin/sessions-and-activity).
 

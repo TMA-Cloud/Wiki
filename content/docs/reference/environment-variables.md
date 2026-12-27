@@ -31,13 +31,12 @@ Reverse proxy trust is configured in **Settings** → **Administration** → **K
 
 ## Database Configuration
 
-| Variable               | Required | Default       | Description                                                      |
-| ---------------------- | -------- | ------------- | ---------------------------------------------------------------- |
-| `DATABASE_URL`         | Yes      | -             | PostgreSQL connection URL                                        |
-| `DB_CONTAINER`         | No       | auto-detected | Docker container name for backup/restore script                  |
-| `BACKUP_RETAIN_COUNT`  | No       | `10`          | Number of database backups to keep before pruning                |
-| `DB_HELD_CURSOR_LIMIT` | No       | `3`           | Folder ZIP downloads that may hold a database connection at once |
-| `DB_POOL_MAX`          | No       | `20`          | Database connections each process keeps open                     |
+| Variable              | Required | Default       | Description                                       |
+| --------------------- | -------- | ------------- | ------------------------------------------------- |
+| `DATABASE_URL`        | Yes      | -             | PostgreSQL connection URL                         |
+| `DB_CONTAINER`        | No       | auto-detected | Docker container name for backup/restore script   |
+| `BACKUP_RETAIN_COUNT` | No       | `10`          | Number of database backups to keep before pruning |
+| `DB_POOL_MAX`         | No       | `20`          | Database connections each process keeps open      |
 
 **`DATABASE_URL`:** A libpq connection URI:
 
@@ -54,8 +53,6 @@ DATABASE_URL=postgresql://user:password@host:5432/tma_cloud_storage?sslmode=requ
 Background jobs are stored in the `job_queue` and `job_schedules` tables of the same database.
 
 **`DB_POOL_MAX`:** The API and the worker each keep their own pool, so the database needs room for twice this many connections, plus any backup or admin sessions.
-
-**`DB_HELD_CURSOR_LIMIT`:** A folder ZIP lists its files through a database cursor. Trees of up to 20,000 entries are read at the start and the connection goes back to the pool within milliseconds. A larger tree keeps its connection for the whole download, and this variable caps how many such downloads can do that at once, per API process. Every folder ZIP takes a slot while it reads its tree, so when all slots are held by large downloads, new folder downloads wait for a free slot before they start. Keep it well below `DB_POOL_MAX`.
 
 ## Redis Configuration
 
@@ -74,6 +71,8 @@ Background jobs are stored in the `job_queue` and `job_schedules` tables of the 
 | `JWT_SECRET`             | Yes      | -       | Secret key for JWT tokens                                 |
 | `FORCE_INSECURE_COOKIES` | No       | `false` | If `true`, auth cookie has no `Secure` flag in production |
 | `JWT_SECRET_FILE`        | No       | -       | Path to a file holding `JWT_SECRET`                       |
+
+**`JWT_SECRET`:** Use a random value of 32 characters or more, for example from `openssl rand -hex 32`. In production the server does not start with the sample value `tma_cloud_secret`, and logs a warning about a shorter one. Changing it signs everyone out.
 
 The session timeout is not an environment variable. The first user sets it in **Settings** → **Administration**; see [Session Timeout and Recently Opened](/docs/guides/admin/sessions-and-activity).
 

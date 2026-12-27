@@ -15,6 +15,9 @@ Every audit event type TMA Cloud records, with its metadata.
 - `auth.session_revoked` - Single session revoked
 - `auth.other_sessions_revoked` - All other sessions revoked
 - `auth.password_change` - Password change attempt. Success records the new `newTokenVersion`; failures record a `reason` of `session_not_recent`, `invalid_mfa_code`, or `invalid_current_password`
+- `auth.mfa_enable` - MFA turned on. Failures record a `reason` of `session_not_recent` or `invalid_mfa_code`
+- `auth.mfa_disable` - MFA turned off. Failures record the `reason` `invalid_mfa_code`
+- `auth.mfa_backup_codes` - Backup codes replaced. Failures record the `reason` `invalid_mfa_code`
 
 ## File Events
 
@@ -59,7 +62,7 @@ Rows written by older versions may also hold `file.copy` and `file.delete.perman
 </Callout>
 
 - `document.open` - Document opened in OnlyOffice
-- `document.save` - Document saved from OnlyOffice
+- `document.save` - Document saved from OnlyOffice. Failures record a `reason` of `storage_limit`, `save_failed`, or `blocked_url`
 
 ## Admin Events
 
