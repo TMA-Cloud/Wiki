@@ -35,11 +35,7 @@ The Windows API that OneDrive and other sync apps use: files appear as placehold
 
 ## Edit Lock
 
-A lease held while a file is open for editing and renewed while it stays open: two minutes from a desktop app, ten minutes for an OnlyOffice session in the browser. Others get the file read-only until it is released. See [Edit Locks](/docs/api/files#edit-locks).
-
-## Forcesave
-
-An OnlyOffice command that tells the document server to flush the current editor state to storage without closing the document. TMA Cloud schedules a forcesave every five minutes while a document is open, and the background worker sends it.
+A lease held while a file is open for editing and renewed while it stays open: two minutes from its last renewal, for a desktop app and a TMA Office tab alike. Others get the file read-only until it is released. See [Edit Locks](/docs/api/files#edit-locks).
 
 ## Heartbeat
 
@@ -47,7 +43,7 @@ A presence signal sent by a signed-in browser tab (every two minutes) or desktop
 
 ## Job Queue
 
-The `job_queue` table in PostgreSQL, used for large file-tree operations, object cleanup, maintenance, orphan review, share linking, and OnlyOffice force-save commands. The API adds jobs and the worker (`tma-server worker`) runs them. See [Background Workers](/docs/guides/operations/background-workers).
+The `job_queue` table in PostgreSQL, used for large file-tree operations, object cleanup, maintenance, orphan review, and share linking. The API adds jobs and the worker (`tma-server worker`) runs them. See [Background Workers](/docs/guides/operations/background-workers).
 
 ## JWT (JSON Web Token)
 
@@ -71,11 +67,7 @@ Optional second factor (TOTP) on top of the password. Each user turns it on for 
 
 ## MIME Type / Magic Bytes
 
-The actual file format, read from the first few bytes of the file content (not the file extension). TMA Cloud does not reject an upload when this doesn't match the extension so the file is stored either way. OnlyOffice editing is the exception: a document is only opened when its content matches its extension.
-
-## OnlyOffice
-
-The third-party document server that edits Word, Excel, PowerPoint and OpenDocument files, and opens PDFs, in the browser. Optional — the rest of TMA Cloud works without it.
+The actual file format, read from the first few bytes of the file content (not the file extension). TMA Cloud does not reject an upload when this doesn't match the extension so the file is stored either way.
 
 ## Orphan
 
@@ -112,6 +104,10 @@ Uploaded file contents stream to an S3-compatible bucket. The first user enters 
 ## Sub-user
 
 An extra login created by an account owner. Has its own email, password, MFA and sessions, but reads and writes the owner's files and counts against the owner's quota. Holds only the permissions the owner grants, and cannot create sub-users of its own. See [Sub-users](/docs/guides/user/sub-users).
+
+## TMA Office
+
+The editor and viewer for Word documents in the browser. It is a server of its own, the `tma-office` container, which TMA Cloud passes `/office/` on to. Everything else works without it. See [Word Documents](/docs/guides/user/word-documents).
 
 ## Token Version (`token_version`)
 

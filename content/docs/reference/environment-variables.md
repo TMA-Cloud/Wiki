@@ -7,13 +7,13 @@ Complete reference for all environment variables in TMA Cloud.
 
 ## Application Configuration
 
-| Variable         | Required         | Default       | Description                     |
-| ---------------- | ---------------- | ------------- | ------------------------------- |
-| `APP_ENV`        | No               | `development` | `production` or `development`   |
-| `PORT`           | No               | `3000`        | App is served on                |
-| `LISTEN_ADDRESS` | No               | every address | The one IP address to listen on |
-| `BACKEND_URL`    | Yes (OnlyOffice) | -             | Public backend URL              |
-| `WEB_DIST_DIR`   | No               | auto-detected | Folder with the built web app   |
+| Variable         | Required | Default       | Description                     |
+| ---------------- | -------- | ------------- | ------------------------------- |
+| `APP_ENV`        | No       | `development` | `production` or `development`   |
+| `PORT`           | No       | `3000`        | App is served on                |
+| `LISTEN_ADDRESS` | No       | every address | The one IP address to listen on |
+| `BACKEND_URL`    | No       | -             | Public backend URL              |
+| `WEB_DIST_DIR`   | No       | auto-detected | Folder with the built web app   |
 
 **`APP_ENV`:** `production` turns on secure cookies and refuses development-only keys. `update.sh` renames an older `NODE_ENV` line in `.env` to `APP_ENV`.
 
@@ -25,7 +25,7 @@ The server listens on every address, IPv6 and IPv4 alike, so a client that tries
 
 **`LISTEN_ADDRESS`:** Listen on this one IP address instead, such as `127.0.0.1` when a reverse proxy on the same machine is the only client. It takes an IP address, not a host name: a value that is not one stops the server at startup rather than have it listen on every address. Inside the Docker image, leave it unset; Compose decides what is published.
 
-**`BACKEND_URL`:** The URL users and the OnlyOffice document server use to reach the app, including the port if it is not 80 or 443. OnlyOffice downloads files and sends saves to this URL, so set it to the public address behind a reverse proxy. It does not change the port the app listens on.
+**`BACKEND_URL`:** The address people open TMA Cloud at, including the port if it is not 80 or 443. In production, a value that starts with `http://` leaves the `Secure` flag off the sign-in cookie, so signing in works without HTTPS. With `https://`, new share links start with `https://` even when the reverse proxy does not say so. It does not change the port the app listens on.
 
 Reverse proxy trust is configured in **Settings** → **Administration** → **Known proxies**, not through an environment variable. See [Known Proxies](/docs/guides/admin/known-proxies).
 
@@ -100,16 +100,6 @@ The session timeout is not an environment variable. The first user sets it in **
 The S3-compatible bucket is not configured through environment variables. The first user connects it in **Settings** → **Storage**, and its secret access key is stored encrypted in the database. See [Storage Bucket](/docs/guides/admin/storage-bucket).
 
 **Note:** `tma-server s3 protect-all` applies bucket protections (public access block, HTTPS-only policy, versioning, optional encryption, lifecycle) to the saved bucket. Lifecycle aborts incomplete multipart after 1 day and deletes noncurrent versions after 7 days. Review orphans periodically from **Settings** → **Administration**; see [Orphan Review](/docs/guides/admin/orphan-review).
-
-## OnlyOffice Background Save
-
-| Variable                         | Required | Default | Description                                      |
-| -------------------------------- | -------- | ------- | ------------------------------------------------ |
-| `ONLYOFFICE_REJECT_UNAUTHORIZED` | No       | `true`  | Set to `false` for a self-signed OnlyOffice cert |
-
-Force-save runs every five minutes. The standalone worker must be running for scheduled force-save commands.
-
-`ONLYOFFICE_REJECT_UNAUTHORIZED` applies when the app downloads a saved document from the document server and when the worker sends it force-save commands. Set it for both processes. Keep it enabled unless the document server uses a self-signed certificate on a trusted network.
 
 ## Logging Configuration
 

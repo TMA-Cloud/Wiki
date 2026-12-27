@@ -49,6 +49,15 @@ The interface is written once with [egui](https://www.egui.rs). It runs in the b
 as WebAssembly (the web app the server serves) and natively as the desktop app for
 Windows, macOS and Linux. Both talk to the same `/api/*` endpoints.
 
+### Word Documents in the Browser
+
+Word documents open in [TMA Office](https://github.com/TMA-Cloud/tma-office), a second small
+server that the Compose file starts as `tma-office`. The app passes requests under
+`/office/` on to it, so its pages belong to the same site and use the API with the session
+of the person who opened them. The document is read, drawn and changed in the browser.
+`tma-office` hands out the pages, fonts and spelling lists, and never sees a file, cookie
+or key. See [Word Documents](/docs/guides/user/word-documents).
+
 ### Custom Share Domain (Optional)
 
 Configure a share base URL in **Settings** → **Administration** → **Integrations** → **Share link address** (first user only). When
@@ -75,7 +84,7 @@ apps/
 - **Middleware:** Request context and access log, share domain blocking, desktop-only
   mode, security headers, CSRF, authentication and rate limits
 - **Models:** All SQL, with Redis caching for hot lookups
-- **Services:** Audit batching, live events, access-time buffering, metrics, OnlyOffice
+- **Services:** Audit batching, live events, access-time buffering, metrics
 - **Jobs:** A durable job queue in PostgreSQL (see [Background Workers](/docs/guides/operations/background-workers))
 - **Real-Time Events:** Redis pub/sub + SSE for file event broadcasting; a burst for one
   user is published as one batch envelope and causes one list refresh. Each API process
@@ -229,16 +238,15 @@ See [Database Schema](/docs/reference/database-schema) for details.
 - XSS protection (HTML escaping on server-rendered pages)
 - Path traversal protection
 - Rate limiting
-- Security headers, including a CSP with per-request nonces and `X-Frame-Options`. See [Security Model](/docs/concepts/security-model#security-headers)
+- Security headers, including a Content Security Policy and `X-Frame-Options`. See [Security Model](/docs/concepts/security-model#security-headers)
 
 ## Logging & Audit
 
 - **Structured Logging:** one line per request with its request id; plain text, or JSON
   with `LOG_FORMAT=json`
 - **Background Work:** the worker runs account-ordered file operations, object cleanup,
-  maintenance schedules, admin-requested orphan work, share auto-linking, and OnlyOffice
-  force-save commands from a job queue in PostgreSQL. Audit events are written in batches
-  by each process
+  maintenance schedules, admin-requested orphan work, and share auto-linking from a job
+  queue in PostgreSQL. Audit events are written in batches by each process
 
 See [Logging](/docs/guides/operations/logging) and [Audit Logs](/docs/guides/operations/audit-logs) for details.
 
@@ -250,7 +258,7 @@ See [Logging](/docs/guides/operations/logging) and [Audit Logs](/docs/guides/ope
 
 **Cloud Drive:** Cloud Files (Windows), FUSE (Linux), NFS (macOS)
 
-**Integration:** OnlyOffice
+**Word documents:** TMA Office (WebAssembly, in its own container)
 
 ## Related Topics
 

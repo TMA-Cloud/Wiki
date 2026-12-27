@@ -87,8 +87,7 @@ Files and folders.
 | `aggregate_size`         | BIGINT      | Total bytes below a folder; zero for files               |
 | `aggregate_file_count`   | INTEGER     | Descendant file count maintained for folders             |
 | `aggregate_folder_count` | INTEGER     | Descendant folder count maintained for folders           |
-| `content_version`        | BIGINT      | Raised by every replace and OnlyOffice save, default 1   |
-| `editor_save`            | TEXT        | Last OnlyOffice save: `key@version` (migration 071)      |
+| `content_version`        | BIGINT      | Raised by every replace, default 1                       |
 
 **Indexes:** `user_id`, `parent_id`, `created_at`, unique `(path, user_id, type)` where `path IS NOT NULL` (also used for lookups by `path`), `(user_id, accessed_at DESC)` where `deleted_at IS NULL`, `dek_kek_version` for encrypted files, `(deleted_at, id)` for bounded trash cleanup, covering indexes for active-file statistics and storage-usage reconciliation, and folder-list page indexes for name, modified time and last access. Listings sorted by size read the folder through one of those and sort it. No index holds the aggregate columns, so updating a folder's totals can be an in-place (HOT) update; the table's fillfactor is 90 to leave room on each page for them (migration `068_hot_folder_aggregates`).
 
@@ -112,16 +111,16 @@ Name search is backed by a trigram GIN index from `pg_trgm` on `lower(name)` and
 
 ### `file_locks`
 
-Edit locks: who is editing a file in a desktop app or in OnlyOffice right now. A lock is a lease; an expired row counts as free and is replaced by the next lock.
+Edit locks: who is editing a file in a desktop app or in TMA Office right now. A lock is a lease; an expired row counts as free and is replaced by the next lock.
 
-| Column        | Type        | Description                                                                      |
-| ------------- | ----------- | -------------------------------------------------------------------------------- |
-| `file_id`     | TEXT        | Primary key, FK → files.id (cascade)                                             |
-| `user_id`     | TEXT        | Who holds it, FK → users.id (cascade)                                            |
-| `owner_id`    | TEXT        | The account the file belongs to, FK → users.id (cascade)                         |
-| `acquired_at` | TIMESTAMPTZ | When it was taken, default now()                                                 |
-| `expires_at`  | TIMESTAMPTZ | End of the lease                                                                 |
-| `device_id`   | TEXT        | The desktop install, or `onlyoffice:` and the document key for a browser session |
+| Column        | Type        | Description                                                       |
+| ------------- | ----------- | ----------------------------------------------------------------- |
+| `file_id`     | TEXT        | Primary key, FK → files.id (cascade)                              |
+| `user_id`     | TEXT        | Who holds it, FK → users.id (cascade)                             |
+| `owner_id`    | TEXT        | The account the file belongs to, FK → users.id (cascade)          |
+| `acquired_at` | TIMESTAMPTZ | When it was taken, default now()                                  |
+| `expires_at`  | TIMESTAMPTZ | End of the lease                                                  |
+| `device_id`   | TEXT        | The desktop install, or `browser-` and an id for a TMA Office tab |
 
 ### `file_changes`
 
@@ -191,8 +190,6 @@ Application-wide settings.
 | `access_time_tracking`       | BOOLEAN     | When false, `files.accessed_at` stops updating (default true)        |
 | `access_time_window_minutes` | INTEGER     | Minutes before a re-read is written again, 0–1440 (default 60)       |
 | `access_time_flush_seconds`  | INTEGER     | Seconds between batched access-time writes, 1–300 (default 10)       |
-| `onlyoffice_url`             | TEXT        | OnlyOffice Document Server URL (null = integration off)              |
-| `onlyoffice_jwt_secret`      | TEXT        | Shared secret for signing OnlyOffice payloads                        |
 | `storage_provider`           | TEXT        | `s3`, `r2`, or `aws` (null = no bucket connected)                    |
 | `storage_endpoint`           | TEXT        | Bucket endpoint origin                                               |
 | `storage_region`             | TEXT        | Signing region (`auto` for R2)                                       |
@@ -350,7 +347,7 @@ Background jobs (migration 055). Workers claim rows with `FOR UPDATE SKIP LOCKED
 
 ### `job_schedules`
 
-Cron schedules: the maintenance jobs and one row per open OnlyOffice document (`onlyoffice:<document key>`).
+Cron schedules of the maintenance jobs.
 
 | Column        | Type        | Description                        |
 | ------------- | ----------- | ---------------------------------- |

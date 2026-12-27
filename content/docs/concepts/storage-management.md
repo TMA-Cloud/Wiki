@@ -46,7 +46,6 @@ Storage limits and management in TMA Cloud.
 File access is enforced with **strict database permissions** so that User A cannot download or access User B's files, even if they guess a file ID.
 
 - **Main file API:** Every file operation (download, rename, move, and so on) looks the row up by both its id and the caller's account (`user_id`), and skips trashed rows. Only the account that owns a file sees it.
-- **OnlyOffice:** The signed link and the document key name the account. The file-serving and callback endpoints only serve or save a file whose row matches both the file id and that account.
 - **Share links:** Shared-item download requires a valid share token and returns the file only if it is in that share (join with `share_link_files`), so access is scoped to the share.
 
 So guessing or enumerating file IDs does not give access to another user's data.
@@ -71,7 +70,7 @@ Files are automatically encrypted. Encryption uses AES-256-GCM in Google Tink's 
 - **Deep copies:** The recursive plan is kept in a PostgreSQL temporary table. The application reads one cursor page at a time and runs up to 24 server-side copies at once; no file data passes through TMA Cloud.
 - **Share:** Share link downloads use the same bucket object keys and streaming decryption
 - **Folder ZIP:** Authenticated and public-share folder archives read their entries in pages of 20,000 and append one decrypted file stream at a time.
-- **OnlyOffice save:** A callback writes to a new object key, rechecks replacement quota under row locks, and commits the metadata swap. The old object is then queued for deletion. A rejected or failed save leaves the old version intact and queues any unused new object for deletion.
+- **Replace:** A save writes to a new object key, rechecks the quota under row locks, and commits the metadata swap. The old object is then queued for deletion. A rejected or failed save leaves the old version intact and queues any unused new object for deletion.
 
 ### Key Configuration
 
@@ -104,7 +103,7 @@ Files are automatically encrypted. Encryption uses AES-256-GCM in Google Tink's 
 - Trash cleanup frees space
 - Deleting for good removes the database rows first and queues their objects in the same transaction, so a file that is still listed always has its bytes. The queue tries an object for two weeks before it gives up
 - Automatic background processes handle trash, expired share links, audit logs, old sessions, expired quota reservations, expired file-operation results, leftover bulk-import manifests, change-feed entries older than a week, and a weekly recheck of stored folder totals
-- Failed uploads, replacements, and OnlyOffice saves queue unused storage objects for retryable deletion
+- Failed uploads and replacements queue unused storage objects for retryable deletion
 - Orphaned files are **not** removed automatically; an admin reviews and deletes them from **Settings** → **Administration** → **Maintenance** → **Review orphans**
 - **S3:** Upload validation (e.g. `parentId`) runs after stream upload. Failed bulk-upload and abandoned stream objects are queued for deletion. A process crash can still leave an orphan; review them periodically.
 

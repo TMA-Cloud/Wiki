@@ -39,7 +39,9 @@ Every audit event type TMA Cloud records, with its metadata.
 - `file.lock` - Someone started editing a file, so others get it read-only
 - `file.unlock` - The editing lock was released
 
-Rows written by older versions may also hold `file.copy` and `file.delete.permanent`, which the queued events replaced.
+Opening and saving a Word document in TMA Office is logged as `file.download` and `file.update`.
+
+Rows written by older versions may also hold `file.copy` and `file.delete.permanent`, which the queued events replaced, and `document.open` and `document.save`, from the document editor used before 4.0.8.
 
 ## Folder Events
 
@@ -52,17 +54,6 @@ Rows written by older versions may also hold `file.copy` and `file.delete.perman
 - `share.delete` - Share link removed
 - `share.access` - Public view of share (anonymous access)
 - `share.download` - File or folder downloaded from share
-
-## Document Events (OnlyOffice)
-
-<Callout type="info">
-  These events are only emitted when OnlyOffice integration is configured and
-  enabled. If OnlyOffice is not set up, these events never appear in the audit
-  log.
-</Callout>
-
-- `document.open` - Document opened in OnlyOffice
-- `document.save` - Document saved from OnlyOffice. Failures record a `reason` of `storage_limit`, `save_failed`, `blocked_url`, or `outdated` (someone else changed the file, and the document is still open). A save kept as a conflicted copy records `conflictedCopy: true`
 
 ## Admin Events
 

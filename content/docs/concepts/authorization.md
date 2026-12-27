@@ -26,7 +26,7 @@ The first user to sign up becomes the administrator, the only login that can:
 - See every registered account and set storage limits
 - Set the policies: sign-up, password changes, desktop-app-only access, hidden file extensions, Cloud Drive save-only
 - Set the session timeout, recently opened tracking and known proxies
-- Configure OnlyOffice and the share link address
+- Set the share link address
 - See active desktop clients and review orphaned files
 
 The administrator cannot read other accounts' files, change their passwords, or turn their two-factor authentication on or off.
@@ -108,7 +108,7 @@ Permission checks run on the server before the handler, and before any upload bo
 
 Two cases are worth noting:
 
-- **OnlyOffice** - Opening a document requires **Download**, since the editor receives the file's contents and can download or print it. A sub-user without it gets `403`, and double-clicking a file in the file list shows a message instead of opening it. The save callback arrives from the document server without a user session, so a sub-user without **Modify** gets the editor in view-only mode when the document is opened.
+- **Word documents** - Opening a document in the browser requires **Download**, since the page receives the file's contents. Without it, opening a file shows a message instead, and the download the page asks for gets `403`. A sub-user without **Modify** gets the document for viewing, and the server refuses a save from them.
 - **Share links** - Reading an existing link requires **Share**, because copying a link is how account content reaches people outside the account.
 
 ## Security Considerations

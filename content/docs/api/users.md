@@ -397,64 +397,6 @@ Enable or disable public user signup (first user only).
 }
 ```
 
-## OnlyOffice Configuration
-
-### GET `/api/user/onlyoffice-configured`
-
-Check if OnlyOffice is configured on the server. This endpoint is accessible to all authenticated users and only indicates if the integration is active.
-
-**Response:**
-
-```json
-{
-  "configured": true
-}
-```
-
-### GET `/api/user/onlyoffice-config`
-
-Get the current OnlyOffice configuration (first user only). This does not expose the JWT secret.
-
-**Response:**
-
-```json
-{
-  "jwtSecretSet": true,
-  "url": "https://onlyoffice.example.com"
-}
-```
-
-### PUT `/api/user/onlyoffice-config`
-
-Update the OnlyOffice configuration (first user only).
-
-**Request Body:**
-
-```json
-{
-  "jwtSecret": "your_jwt_secret",
-  "url": "https://onlyoffice.example.com"
-}
-```
-
-**Validation:**
-
-- `jwtSecret`: Optional. Must be a string.
-- `url`: Optional. Must be a valid URL.
-
-**Note:** Both `jwtSecret` and `url` must be provided together, or both must be empty/null to disable the integration.
-
-**Response:**
-
-The updated OnlyOffice configuration status.
-
-```json
-{
-  "jwtSecretSet": true,
-  "url": "https://onlyoffice.example.com"
-}
-```
-
 ## Share Base URL Configuration
 
 ### GET `/api/user/share-base-url-config`
@@ -692,7 +634,7 @@ Get the desktop-only access setting. Accessible to any authenticated user.
 
 ### PUT `/api/user/desktop-only-config`
 
-Update the desktop-only access setting (first user only). When enabled, the backend blocks browser access to the main app. Share links, `/health`, `/metrics`, and the OnlyOffice file, callback and open endpoints (`/api/onlyoffice/file/*`, `/api/onlyoffice/callback`, `/api/onlyoffice/open/*`) remain available.
+Update the desktop-only access setting (first user only). When enabled, the backend blocks browser access to the main app. Share links, `/health`, and `/metrics` remain available.
 
 **Request Body:**
 

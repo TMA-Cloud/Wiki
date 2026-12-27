@@ -26,12 +26,6 @@ The tables below list every `error` code the server sends. Any other error has a
 | `STORAGE_NOT_CONFIGURED` | 503    | No bucket is saved yet; returned by any request for file contents     |
 | `STORAGE_PROBE_FAILED`   | 422    | A bucket connection check failed; the body includes the failed `step` |
 
-## Documents
-
-| Code                 | Status | When                                                                                                                                                      |
-| -------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MIME_TYPE_MISMATCH` | 400    | OnlyOffice: the file content does not match its extension. Returned as JSON for API requests; a browser opening the link directly gets an HTML error page |
-
 ## Access Restrictions
 
 | Code                  | Status | When                                                                   |

@@ -57,7 +57,6 @@ const PREFIX = [
   [/^routes\/files\//, '/api/files'],
   [/^routes\/(admin\/|subusers\.rs)/, '/api/user'],
   [/^routes\/(auth\/|sessions\.rs|mfa\.rs)/, '/api'],
-  [/^routes\/onlyoffice(\/|\.rs)/, '/api/onlyoffice'],
   [/^routes\/public_share\.rs/, '/s'],
 ];
 const served = new Set();
@@ -108,7 +107,7 @@ compare('Error code', codes, codeDocs, 'reference/error-codes.md');
 // 3. Audit events: the list items in reference/audit-events.mdx are exactly the events written.
 const events = new Set();
 const EVENT =
-  /"((?:auth|file|folder|share|document|admin|account)\.[a-z_]+(?:\.[a-z_]+)*)"/g;
+  /"((?:auth|file|folder|share|admin|account)\.[a-z_]+(?:\.[a-z_]+)*)"/g;
 for (const { id, text } of serverSrc) {
   if (/events\.rs$/.test(id) || !/audit|Event::new/.test(text)) continue; // events.rs holds live-update names
   for (const m of text.matchAll(EVENT)) events.add(m[1]);

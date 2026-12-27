@@ -33,7 +33,7 @@ A request without the required permission returns `403` with a message naming it
 
 The check runs before the request body is read, so a rejected upload does not transfer its file. See [Authorization](/docs/concepts/authorization).
 
-Opening a document in OnlyOffice also requires `files.download`: `GET /api/onlyoffice/config/:id` and `GET /api/onlyoffice/viewer/:id` return `403` without it. See [OnlyOffice API](/docs/api/onlyoffice).
+The document pages under `/office` have no permission of their own: they download the file, which needs `files.download`, and save it, which needs `files.edit`. See [Office API](/docs/api/office).
 
 ## List Files
 
@@ -905,6 +905,7 @@ Get basic metadata for a single file or folder.
   "shared": true,
   "sharedAt": "2024-01-03T10:30:00Z",
   "expiresAt": "2024-01-10T10:30:00Z",
+  "contentVersion": 4,
   "parentId": "folder_456",
   "locationPath": ["Projects", "Reports"],
   "locationIds": ["folder_789", "folder_456"]
@@ -947,7 +948,7 @@ Get basic metadata for a single file or folder.
 
 ### POST `/api/files/:id/replace`
 
-Replace the contents of an existing file. The file ID and name stay the same; size, modified time and last access time are updated. Used by the desktop app when it uploads a save of a file opened in a desktop app, and by Cloud Drive when a file is saved over.
+Replace the contents of an existing file. The file ID and name stay the same; size, modified time and last access time are updated. Used by Cloud Drive when a file is saved over, by TMA Office when a document is saved in the browser, and by **Replace** in the web app.
 
 **Path Parameters:**
 
@@ -956,7 +957,7 @@ Replace the contents of an existing file. The file ID and name stay the same; si
 **Form Data:**
 
 - `file` - New file content (required). Single file in `multipart/form-data`.
-- `baseVersion` - Optional. The `contentVersion` the client's copy came from. If the file has been saved since (by someone else, or by OnlyOffice), the replace is refused with `409` and nothing changes. Without it the replace always lands, as the web app's deliberate **Replace** does.
+- `baseVersion` - Optional. The `contentVersion` the client's copy came from. If the file has been saved since (by someone else, or by you in another window), the replace is refused with `409` and nothing changes. Without it the replace always lands, as the web app's deliberate **Replace** does.
 - `lastModifiedTimes` - Optional. The client's original modification time. A value that fails validation is ignored and the file gets the time of the save.
 
 **Validation:**
@@ -981,7 +982,7 @@ The updated file object.
 }
 ```
 
-Every file object carries `contentVersion`, which every replace and OnlyOffice save raises by one. `modified` cannot serve as a version, because uploads keep the client's own file time.
+Every file object carries `contentVersion`, which every replace raises by one. `modified` cannot serve as a version, because uploads keep the client's own file time.
 
 **Errors:**
 
@@ -1021,11 +1022,11 @@ The cursor is the oldest database transaction still running when the answer was 
 
 ## Edit Locks
 
-While a file is open for editing in the desktop app, the app holds an edit lock on it. Others see who is editing, Cloud Drive gives them the file read-only, and the server refuses their saves until the lock is gone.
+While a file is open for editing in the desktop app or in TMA Office, the app or the document's tab holds an edit lock on it. Others see who is editing, Cloud Drive gives them the file read-only, and the server refuses their saves until the lock is gone.
 
-A lock is a two-minute lease that the app renews about every 40 seconds. If the app stops renewing it (it crashed, or the computer went offline), the lock runs out, so a file is never stuck locked.
+A lock is a two-minute lease that its holder renews about every 40 seconds. If the renewing stops (the app or browser crashed, or the computer went offline), the lock runs out, so a file is never stuck locked.
 
-A lock belongs to a user on one desktop install. The desktop app sends its install id in the `X-TMA-Device` header with every request, and the lock records it as `deviceId`. The same user signed in on another computer, or in the browser, is kept out like anyone else: they cannot take the lock, and their saves are refused.
+A lock belongs to a user on one device: a desktop install, or one TMA Office tab in the browser. The desktop app sends its install id in the `X-TMA-Device` header with every request, a TMA Office tab sends an id it makes when it loads, which starts with `browser-`, and the lock records it as `deviceId`. The same user on another computer or in another tab is kept out like anyone else: they cannot take the lock, and their saves are refused.
 
 While a file is locked, every file object in listings and search results carries a `lock`:
 
@@ -1043,11 +1044,9 @@ While a file is locked, every file object in listings and search results carries
 }
 ```
 
-An OnlyOffice editing session in the browser holds the lock too. Its `deviceId` starts with `onlyoffice:` followed by the document key, which no desktop install id can look like. OnlyOffice opens a locked file in view mode, also for the user who holds the lock.
-
 ### POST `/api/files/:id/lock`
 
-Take the edit lock on a file, or renew your own from the same install (`X-TMA-Device`). Needs the **files.edit** permission.
+Take the edit lock on a file, or renew your own from the same device (`X-TMA-Device`). Needs the **files.edit** permission.
 
 **Response:**
 
@@ -1063,7 +1062,7 @@ Take the edit lock on a file, or renew your own from the same install (`X-TMA-De
 }
 ```
 
-When someone else holds it, or you hold it from another install, `acquired` is `false` and `lock` says who. Taking and releasing a lock are recorded in the audit log as `file.lock` and `file.unlock`.
+When someone else holds it, or you hold it from another device, `acquired` is `false` and `lock` says who. Taking and releasing a lock are recorded in the audit log as `file.lock` and `file.unlock`.
 
 **Errors:**
 
@@ -1071,7 +1070,7 @@ When someone else holds it, or you hold it from another install, `acquired` is `
 
 ### DELETE `/api/files/:id/lock`
 
-Release your edit lock, taken from the same install. Releasing a lock you do not hold does nothing.
+Release your edit lock, taken from the same device. Releasing a lock you do not hold does nothing.
 
 **Response:**
 

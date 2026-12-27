@@ -131,8 +131,6 @@ The backend ignores forwarded client IP headers unless the connecting reverse pr
 - Admins can place an instance into a mode where the backend requires a custom HTTP header that only the desktop app sends
 - The middleware checks this header for all main app routes and blocks requests that do not include it
 - Share links (`/s/*`), `/health`, and `/metrics` remain reachable without the header
-- The OnlyOffice file and callback endpoints (`/api/onlyoffice/file/*`, `/api/onlyoffice/callback`) also skip the header check. The Document Server calls them itself and does not send the header; both are authenticated by the OnlyOffice JWT. When the Document Server reports a saved document, the server fetches it only from the Document Server's own host or from a public address. It refuses hostnames that resolve to private or internal addresses, and gives up on a download that stalls for a minute
-- Links that open a document in its own tab (`/api/onlyoffice/open/*`) skip it too: a browser opens them from the desktop app, with a short-lived ticket
 - This setting is an access policy, not client attestation. A client that reproduces the header can pass the check, so authentication and authorization remain required
 
 ## Audit & Logging
@@ -165,11 +163,11 @@ The backend ignores forwarded client IP headers unless the connecting reverse pr
 `script-src` does not include `'unsafe-inline'` or `'unsafe-eval'`, so an injected script does not run. It includes `'wasm-unsafe-eval'`, which lets the browser compile the web app's WebAssembly and does not allow `eval()`. Scripts are allowed when they come from:
 
 - The app's own origin
-- The configured OnlyOffice Document Server origin, when OnlyOffice is set up
-- A per-request nonce. Server-rendered pages (share folder listings, the OnlyOffice viewer) add the nonce to their inline scripts
 - A SHA-256 hash of each inline script in the built web app's `index.html`
 
 The server computes the hashes at startup and again whenever `index.html` changes, so a new web build is allowed without a restart.
+
+The document pages under `/office/` come from the `tma-office` container with a policy of their own. It is the same but for the hashes, which are of their own inline scripts, and it allows no frames. The container never receives a person's cookies: the pages load and save files through the API like the web app does.
 
 The policy also sets `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`, and `form-action 'self'`. `style-src` keeps `'unsafe-inline'` for the inline styles of server-rendered pages.
 

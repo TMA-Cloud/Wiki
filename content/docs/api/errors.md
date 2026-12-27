@@ -62,7 +62,7 @@ When an instance is configured for desktop app access only, browser requests to 
 }
 ```
 
-Share links (`/s/*`), `/health`, `/metrics`, `/api/onlyoffice/file/*`, `/api/onlyoffice/callback` and `/api/onlyoffice/open/*` are not affected. The Document Server calls the first two OnlyOffice endpoints and a browser opens the third from a one-minute link; neither sends the desktop header.
+Share links (`/s/*`), `/health` and `/metrics` are not affected.
 
 ## Handling Errors
 

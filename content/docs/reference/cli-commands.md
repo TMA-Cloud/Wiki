@@ -29,7 +29,7 @@ Also run the background worker in the same process. Useful for a single-process 
 tma-server worker
 ```
 
-Run the background worker only: queued file operations, maintenance, orphan scans and OnlyOffice saves. See [Background Workers](/docs/guides/operations/background-workers).
+Run the background worker only: queued file operations, maintenance, orphan scans and share linking. See [Background Workers](/docs/guides/operations/background-workers).
 
 ### Migrations
 

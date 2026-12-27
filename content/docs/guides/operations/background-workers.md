@@ -7,7 +7,7 @@ The job queue, the worker process and its maintenance schedule.
 
 ## Overview
 
-TMA Cloud uses one worker process for file operations, object cleanup, scheduled maintenance, admin-requested orphan work, share auto-linking, and OnlyOffice force-save commands. Jobs are stored in PostgreSQL in the `job_queue` table, so schedules and retries survive restarts.
+TMA Cloud uses one worker process for file operations, object cleanup, scheduled maintenance, admin-requested orphan work, and share auto-linking. Jobs are stored in PostgreSQL in the `job_queue` table, so schedules and retries survive restarts.
 
 A job is saved in the same database as the request that created it. Workers claim jobs with `FOR UPDATE SKIP LOCKED`, so several worker processes never take the same job, and the server wakes them with a PostgreSQL `NOTIFY` instead of making them poll. An idle queue looks again only when its next delayed job (a retry or a scheduled run) comes due, and at least every 30 seconds in case a notification was missed while the worker reconnected. Finishing a keyed job sends a `NOTIFY` too, so the next job with that key starts without waiting.
 
@@ -27,14 +27,13 @@ For development, `tma-server serve --with-worker` runs the API and the worker in
 
 - `WORKER_CONCURRENCY` - The most jobs one worker runs at once per queue (default 5). Each queue also has its own cap: maintenance and orphan work run one at a time, the others up to four.
 
-The worker must run in production. Without it, file operations, object cleanup and maintenance do not run, and open OnlyOffice documents do not receive periodic force-save commands.
+The worker must run in production. Without it, file operations, object cleanup and maintenance do not run.
 
 ### Queues
 
 | Queue                     | Work                                                                                                            |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `background-maintenance`  | Runs the scheduled cleanup jobs below                                                                           |
-| `onlyoffice-forcesave`    | Sends force-save commands to the Document Server                                                                |
 | `orphan-maintenance`      | Runs admin-requested orphan scans and selected cleanup                                                          |
 | `account-file-operations` | Copies files, handles large moves and restores, performs permanent deletion, and continues sliced trash cleanup |
 | `object-cleanup`          | Deletes objects of deleted files, and unreferenced or superseded ones after upload, replace, or save errors     |
@@ -91,12 +90,6 @@ Object cleanup accepts storage keys only. Deletion is idempotent, is sent in S3 
 
 Orphan jobs are not scheduled and never delete anything unless the first user selects entries. A scan stages paged storage inventory in a temporary database table; cleanup re-verifies selected entries before batching storage and database deletes.
 
-### OnlyOffice Force-Save
-
-Opening an editable document creates one schedule for its document key in the `job_schedules` table. The interval is five minutes. The worker calls the OnlyOffice `/command` service, and the callback streams the returned document through encryption to object storage. Closing the document removes its schedule; an OnlyOffice response that says the document is no longer open also removes it.
-
-See [OnlyOffice API](/docs/api/onlyoffice#auto-save).
-
 ## Process-Local Services
 
 These remain in the main application because they own HTTP-process state:
@@ -124,7 +117,7 @@ The worker runs as its own container from the same image, with the command `tma-
 
 ```bash
 docker compose up -d
-# Starts postgres, redis, app, and worker
+# Starts postgres, redis, app, worker, and tma-office
 ```
 
 ## Monitoring Workers
@@ -138,7 +131,7 @@ docker compose up -d
   WHERE state = 'failed' ORDER BY completed_at DESC LIMIT 20;
   ```
 
-- Verify cleanup counts and OnlyOffice command errors in worker logs.
+- Verify cleanup counts in worker logs.
 - Watch for `Repaired drifted folder aggregates` warnings from the weekly folder aggregate check.
 
 ## Related Topics

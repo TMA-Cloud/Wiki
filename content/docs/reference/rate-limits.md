@@ -49,9 +49,8 @@ The per-account limit applies to anyone who knows the email, so repeated failed 
   - All file operation endpoints under `/api/files/`.
   - All user management endpoints under `/api/user/` (including `GET /api/user/signup-status`).
   - All version check endpoints under `/api/version/`.
-  - OnlyOffice configuration, viewer, and file-serving endpoints under `/api/onlyoffice/`.
   - All public share link endpoints under `/s/`.
-- **Not limited:** `GET /api/signup-status` and `POST /api/logout`.
+- **Not limited:** `GET /api/signup-status`, `POST /api/logout`, and the document pages under `/office/`. The file requests those pages make are counted.
 
 ### Public Share Links
 
