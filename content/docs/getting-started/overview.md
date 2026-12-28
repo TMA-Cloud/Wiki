@@ -12,7 +12,7 @@ TMA Cloud is a self-hosted cloud storage platform that provides:
 - AES-256-GCM-encrypted file storage in an S3-compatible bucket
 - A desktop app for Windows, macOS and Linux, with Cloud Drive
 - Read-only share links with expiry controls
-- Word documents edited in the browser, and any file in the apps on your computer
+- Word, Excel, PowerPoint and PDF files edited in the browser, and any file in the apps on your computer
 - Sub-users with separate file permissions
 
 ## Prerequisites

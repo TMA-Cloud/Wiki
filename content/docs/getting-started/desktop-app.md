@@ -197,8 +197,8 @@ Drive folder, TMA Cloud marks it as yours for editing:
 - On their computers the file is read-only, so Office opens it read-only instead of
   letting two people change it at once. If they open it from the desktop app, it tells
   them who is editing.
-- In the browser, a Word document opens for viewing only.
-- It works the other way round too: while someone edits a Word document in the
+- In the browser, a Word, Excel, PowerPoint or PDF file opens for viewing only.
+- It works the other way round too: while someone edits a document in the
   browser, it is read-only in everyone's Cloud Drive and in other browsers, and the row
   says who is editing.
 - When you close the document, the file is free again within a few seconds.

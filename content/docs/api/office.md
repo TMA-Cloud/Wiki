@@ -11,12 +11,16 @@ The route that serves the TMA Office document pages.
 
 Get a page or file of TMA Office. The server passes the request on to the `tma-office` container, so the pages are part of the app's own site. The path is outside `/api`.
 
-| Path                           | What it is                                                |
-| ------------------------------ | --------------------------------------------------------- |
-| `/office/word/edit/?file=<id>` | The editor for `.docx`, `.docm`, `.dotx` and `.dotm`      |
-| `/office/word/view/?file=<id>` | The viewer, for these and for `.doc` and `.dot`           |
-| `/office/fonts/`               | Fonts a document's writing system needs                   |
-| `/office/dictionaries/`        | Spelling lists for the languages a document is written in |
+| Path                            | What it is                                                |
+| ------------------------------- | --------------------------------------------------------- |
+| `/office/word/edit/?file=<id>`  | The editor for `.docx`, `.docm`, `.dotx` and `.dotm`      |
+| `/office/word/view/?file=<id>`  | The viewer, for these and for `.doc` and `.dot`           |
+| `/office/excel/?file=<id>`      | Workbooks, for editing or viewing                         |
+| `/office/powerpoint/?file=<id>` | Presentations, for editing or viewing                     |
+| `/office/pdf/?file=<id>`        | PDFs, for editing or viewing                              |
+| `/office/pdf/models/`           | What recognizing the text of scanned pages needs          |
+| `/office/fonts/`                | Fonts a document's text needs                             |
+| `/office/dictionaries/`         | Spelling lists for the languages a document is written in |
 
 **Authentication:** None for the pages, which are the same for everyone and hold no file. They load and save documents through the [Files API](/docs/api/files) with the session cookie of the person who opened them, so its permissions, [edit locks](/docs/api/files#edit-locks) and limits apply.
 
@@ -46,5 +50,5 @@ What the pages call:
 ## Related Topics
 
 - [Files](/docs/api/files) - Downloads, replacements and edit locks
-- [Word Documents](/docs/guides/user/word-documents) - What opens where
+- [Documents in the Browser](/docs/guides/user/documents) - What opens where
 - [TMA Office Issues](/docs/debugging/office-issues) - Documents that do not open or save

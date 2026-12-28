@@ -42,7 +42,7 @@ Endpoints act on the caller's account rather than the individual login, so an ac
 - **[Files](/docs/api/files)** - File operations
 - **[Sharing](/docs/api/sharing)** - Share links
 - **[Users](/docs/api/users)** - User management
-- **[Office](/docs/api/office)** - The pages that show and edit Word documents
+- **[Office](/docs/api/office)** - The pages that show and edit Word, Excel, PowerPoint and PDF files
 - **[Monitoring](/docs/api/monitoring)** - Health and metrics
 - **[Errors](/docs/api/errors)** - Error handling
 - **[Examples](/docs/api/examples)** - Code examples

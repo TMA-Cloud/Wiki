@@ -49,14 +49,14 @@ The interface is written once with [egui](https://www.egui.rs). It runs in the b
 as WebAssembly (the web app the server serves) and natively as the desktop app for
 Windows, macOS and Linux. Both talk to the same `/api/*` endpoints.
 
-### Word Documents in the Browser
+### Documents in the Browser
 
-Word documents open in [TMA Office](https://github.com/TMA-Cloud/tma-office), a second small
+Word, Excel, PowerPoint and PDF files open in [TMA Office](https://github.com/TMA-Cloud/tma-office), a second small
 server that the Compose file starts as `tma-office`. The app passes requests under
 `/office/` on to it, so its pages belong to the same site and use the API with the session
 of the person who opened them. The document is read, drawn and changed in the browser.
-`tma-office` hands out the pages, fonts and spelling lists, and never sees a file, cookie
-or key. See [Word Documents](/docs/guides/user/word-documents).
+`tma-office` hands out the pages, fonts, spelling lists and text recognition models, and never sees a file, cookie
+or key. See [Documents in the Browser](/docs/guides/user/documents).
 
 ### Custom Share Domain (Optional)
 
@@ -258,7 +258,7 @@ See [Logging](/docs/guides/operations/logging) and [Audit Logs](/docs/guides/ope
 
 **Cloud Drive:** Cloud Files (Windows), FUSE (Linux), NFS (macOS)
 
-**Word documents:** TMA Office (WebAssembly, in its own container)
+**Documents:** TMA Office (WebAssembly, in its own container)
 
 ## Related Topics
 

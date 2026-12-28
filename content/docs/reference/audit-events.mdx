@@ -39,7 +39,7 @@ Every audit event type TMA Cloud records, with its metadata.
 - `file.lock` - Someone started editing a file, so others get it read-only
 - `file.unlock` - The editing lock was released
 
-Opening and saving a Word document in TMA Office is logged as `file.download` and `file.update`.
+Opening and saving a document in TMA Office is logged as `file.download` and `file.update`.
 
 Rows written by older versions may also hold `file.copy` and `file.delete.permanent`, which the queued events replaced, and `document.open` and `document.save`, from the document editor used before 4.0.8.
 

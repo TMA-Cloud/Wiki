@@ -1,9 +1,9 @@
 ---
 title: 'TMA Office Issues'
-description: 'Fix Word documents that do not open, open view-only or do not save in the browser.'
+description: 'Fix documents that do not open, open view-only or do not save in the browser.'
 ---
 
-Fix Word documents that do not open, open view-only or do not save in the browser.
+Fix Word, Excel, PowerPoint and PDF files that do not open, open view-only or do not save in the browser.
 
 ## Document Not Opening
 
@@ -22,7 +22,7 @@ docker compose logs tma-office
 
 1. Start it with `docker compose up -d`, then reload the document
 2. If Compose answers `no such service: tma-office`, your `compose.yml` is from before 4.0.8. See [Service Missing From compose.yml](#service-missing-from-composeyml)
-3. If you run TMA Cloud without Docker Compose, start TMA Office yourself. See [Word Documents in the Browser](/docs/getting-started/installation#7-word-documents-in-the-browser)
+3. If you run TMA Cloud without Docker Compose, start TMA Office yourself. See [Documents in the Browser](/docs/getting-started/installation#7-documents-in-the-browser)
 
 ### Service Missing From compose.yml
 
@@ -41,11 +41,11 @@ The service name must be `tma-office`, on the same network as `app`: the server 
 
 ### "The editor couldn't start"
 
-The editor draws with WebGPU or WebGL2. Turn on hardware acceleration in the browser, update it, or use another browser. The viewer needs neither.
+The editor draws with WebGPU or WebGL2. Turn on hardware acceleration in the browser, update it, or use another browser. Word's viewer needs neither.
 
-### "This document can't be shown"
+### "This document can't be shown" or "This file couldn't be opened."
 
-The viewer cannot read the file, for example because it is damaged, has a password or is another kind of file with a Word name. Download it and open it on your computer.
+TMA Office cannot read the file, for example because it is damaged, has a password or is another kind of file with the wrong name. Download it and open it on your computer.
 
 ### "You are signed out"
 
@@ -53,7 +53,7 @@ The session ended while the document was open. Sign in to TMA Cloud in another t
 
 ## Document Opens View-only
 
-The line above the document gives the reason. See [When a Document Is View-only](/docs/guides/user/word-documents#when-a-document-is-view-only).
+The message that starts with "View only." gives the reason. See [When a Document Is View-only](/docs/guides/user/documents#when-a-document-is-view-only).
 
 If it names someone who no longer has the document open, wait two minutes: an [edit lock](/docs/api/files#edit-locks) that is not renewed runs out by itself.
 
@@ -75,6 +75,6 @@ The editor shows "Not saved." with the reason. Your changes stay open in the tab
 
 ## Related Topics
 
-- [Word Documents](/docs/guides/user/word-documents) - What opens where, AutoSave and Save As
+- [Documents in the Browser](/docs/guides/user/documents) - What opens where, AutoSave and Save As
 - [Docker Issues](/docs/debugging/docker-issues) - Containers that do not start
 - [Office API](/docs/api/office) - The route behind the document pages

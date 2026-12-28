@@ -29,7 +29,7 @@ No need to clone the repo. The setup script downloads `docker-compose.yml` and `
 curl -fsSL https://raw.githubusercontent.com/TMA-Cloud/TMA/main/setup.sh | bash
 ```
 
-This starts **app** (main API), **postgres**, **redis**, **worker** (file operations and maintenance), and **tma-office** (Word documents in the browser) from `./tma-cloud`. Access it at `http://localhost:3000` or the `PORT` in `.env`.
+This starts **app** (main API), **postgres**, **redis**, **worker** (file operations and maintenance), and **tma-office** (documents in the browser) from `./tma-cloud`. Access it at `http://localhost:3000` or the `PORT` in `.env`.
 
 Verify
 
@@ -148,9 +148,9 @@ cargo run -p tma-server -- serve --with-worker
 
 This runs the API, the web app and the worker in one process. After changing the interface, run `trunk build` again in `apps/tma-cloud-web`; the server picks up the new build without a restart.
 
-#### 7. Word Documents in the Browser
+#### 7. Documents in the Browser
 
-Word documents open in the browser with [TMA Office](https://github.com/TMA-Cloud/tma-office), a separate server. Docker Compose starts it for you; without it, build and run it yourself. You need curl and trunk 0.22.1:
+Word, Excel, PowerPoint and PDF files open in the browser with [TMA Office](https://github.com/TMA-Cloud/tma-office), a separate server. Docker Compose starts it for you; without it, build and run it yourself. You need curl and trunk 0.22.1:
 
 ```bash
 git clone https://github.com/TMA-Cloud/tma-office.git
@@ -172,7 +172,7 @@ In production, add the name to the hosts file of the machine (`/etc/hosts`, or `
 127.0.0.1 tma-office
 ```
 
-Without TMA Office everything else works, and opening a Word document in the browser shows "The document editor isn't running".
+Without TMA Office everything else works, and opening a document in the browser shows "The document editor isn't running".
 
 ## Verification
 
@@ -193,7 +193,7 @@ Without TMA Office everything else works, and opening a Word document in the bro
 
 **Web app missing:** A `FRONTEND_NOT_BUILT` error means the server did not find the web app. Run `trunk build --release` in `apps/tma-cloud-web`, or set `WEB_DIST_DIR`.
 
-**Word documents:** "The document editor isn't running" means the server cannot reach TMA Office. See [TMA Office Issues](/docs/debugging/office-issues)
+**Documents:** "The document editor isn't running" means the server cannot reach TMA Office. See [TMA Office Issues](/docs/debugging/office-issues)
 
 **Background Worker:** Must run `tma-server worker` in production. See [Background Workers](/docs/guides/operations/background-workers).
 

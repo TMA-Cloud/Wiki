@@ -85,7 +85,7 @@ Starts five services:
 - **PostgreSQL** (`tma-cloud-postgres`) - Database, PostgreSQL 19
 - **Redis** (`tma-cloud-redis`) - Caching layer
 - **Worker** (`tma-cloud-worker`) - File operations and maintenance
-- **TMA Office** (`tma-cloud-office`) - Shows and edits Word documents in the browser. Only the app reaches it, on port 3200 inside the Compose network, so it has no published port, setting or volume. If it stops, the rest keeps working; see [TMA Office Issues](/docs/debugging/office-issues)
+- **TMA Office** (`tma-cloud-office`) - Shows and edits Word, Excel, PowerPoint and PDF files in the browser. Only the app reaches it, on port 3200 inside the Compose network, so it has no published port, setting or volume. If it stops, the rest keeps working; see [TMA Office Issues](/docs/debugging/office-issues)
 
 Access at `http://localhost:3000` (or the `PORT` in `.env`). Inside the container the app always listens on 3000; `PORT` only changes the host side of the mapping.
 

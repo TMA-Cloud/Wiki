@@ -108,7 +108,7 @@ Permission checks run on the server before the handler, and before any upload bo
 
 Two cases are worth noting:
 
-- **Word documents** - Opening a document in the browser requires **Download**, since the page receives the file's contents. Without it, opening a file shows a message instead, and the download the page asks for gets `403`. A sub-user without **Modify** gets the document for viewing, and the server refuses a save from them.
+- **Documents** - Opening a Word, Excel, PowerPoint or PDF file in the browser requires **Download**, since the page receives the file's contents. Without it, opening a file shows a message instead, and the download the page asks for gets `403`. A sub-user without **Modify** gets the document for viewing, and the server refuses a save from them.
 - **Share links** - Reading an existing link requires **Share**, because copying a link is how account content reaches people outside the account.
 
 ## Security Considerations

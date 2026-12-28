@@ -16,7 +16,7 @@ const features = [
   {
     icon: '📝',
     title: 'Document Editing',
-    desc: 'Edit Word files in the browser or any file in desktop apps; a lock keeps others from saving over you.',
+    desc: 'Edit Office files and PDFs in the browser or any file in desktop apps; a lock keeps others from saving over you.',
     href: '/docs/guides/user/upload-files#document-editing-and-viewers',
   },
   {

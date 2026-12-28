@@ -107,7 +107,7 @@ An extra login created by an account owner. Has its own email, password, MFA and
 
 ## TMA Office
 
-The editor and viewer for Word documents in the browser. It is a server of its own, the `tma-office` container, which TMA Cloud passes `/office/` on to. Everything else works without it. See [Word Documents](/docs/guides/user/word-documents).
+The editor and viewer for Word, Excel, PowerPoint and PDF files in the browser. It is a server of its own, the `tma-office` container, which TMA Cloud passes `/office/` on to. Everything else works without it. See [Documents in the Browser](/docs/guides/user/documents).
 
 ## Token Version (`token_version`)
 

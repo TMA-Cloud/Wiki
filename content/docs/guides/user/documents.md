@@ -1,27 +1,32 @@
 ---
-title: 'Word Documents'
-description: 'View and edit Word documents in the browser with TMA Office.'
+title: 'Documents in the Browser'
+description: 'View and edit Word, Excel, PowerPoint and PDF files in the browser with TMA Office.'
 ---
 
-View and edit Word documents in the browser with TMA Office, the document editor that runs beside TMA Cloud.
+View and edit Word, Excel, PowerPoint and PDF files in the browser with TMA Office, the document editor that runs beside TMA Cloud.
 
 ## What Opens Where
 
 Opening a document in the web app opens it in a new tab. Opening needs the **Download** permission, and editing also needs **Modify**.
 
-| File                                    | In the browser                                | In the desktop app          |
-| --------------------------------------- | --------------------------------------------- | --------------------------- |
-| `.docx`, `.docm`, `.dotx`, `.dotm`      | Opens for editing, or for viewing (see below) | Opens in the computer's app |
-| `.doc`, `.dot`                          | Opens for viewing                             | Opens in the computer's app |
-| Excel, PowerPoint, OpenDocument and PDF | No page; use **Download**                     | Opens in the computer's app |
+| Kind       | Opens for editing                  | Opens for viewing                                 |
+| ---------- | ---------------------------------- | ------------------------------------------------- |
+| Word       | `.docx`, `.docm`, `.dotx`, `.dotm` | `.doc`, `.dot`                                    |
+| Excel      | `.xlsx`, `.xlsm`, `.xltx`, `.xltm` | `.xls`, `.xlt`, `.xlsb`, `.ods`, `.csv`, `.tsv`   |
+| PowerPoint | `.pptx`, `.potx`, `.ppsx`          | `.ppt`, `.pps`, `.pot`, `.pptm`, `.potm`, `.ppsm` |
+| PDF        | `.pdf`                             |                                                   |
+
+A file you cannot edit opens for viewing and says why. See [When a Document Is View-only](#when-a-document-is-view-only).
+
+Older Excel files show their cells but not their charts, pictures or comments, and `.ods` files show values without formatting. A line above the sheet says so.
 
 The desktop app opens every file in the computer's own app, such as Word, and uploads each save. See [Desktop App](/docs/getting-started/desktop-app#open-files-in-desktop-apps).
 
 The first document takes longer to open, because the browser downloads the editor and shows how much has arrived. Later documents use the copy the browser kept.
 
-The editor needs a browser with WebGPU or WebGL2. The viewer does not.
+The editors need a browser with WebGPU or WebGL2. Word's viewer does not.
 
-Both follow the light or dark theme chosen in the web app.
+They follow the light or dark theme chosen in the web app.
 
 ## Edit a Document
 
@@ -33,7 +38,7 @@ While you have it open, others see that you are editing it and get it read-only.
 
 ### AutoSave
 
-With **AutoSave** on, the editor saves to TMA Cloud by itself:
+With **AutoSave** on, the Word, Excel and PowerPoint editors save to TMA Cloud by themselves:
 
 - Three seconds after you stop typing, and at most every 30 seconds
 - At the first short pause, once you have typed for two minutes
@@ -43,6 +48,8 @@ Turn **AutoSave** off to save only when you choose to. The browser remembers the
 
 When TMA Cloud cannot be reached, the editor tries again later. When TMA Cloud refuses a save, AutoSave stops until you save yourself. See [Changes Not Saved](/docs/debugging/office-issues#changes-not-saved).
 
+PDFs have no AutoSave. Save one with **Ctrl+S**.
+
 ### Save As
 
 **Save As** asks for a name and stores a new file beside the open one. The editor goes on with the new file. **Download instead** saves the copy to your computer.
@@ -51,9 +58,17 @@ Without the **Upload & create** permission, the copy is downloaded and the docum
 
 Renaming the document in the editor renames the file in TMA Cloud.
 
+### PDF Files
+
+In a PDF you can add notes and comments, fill in forms, sign, change text, and move, add or remove pages.
+
+**Recognize Text** makes the text of scanned pages searchable. It runs in your browser, so a file with many pages takes a while. Keep the tab open until it is done.
+
+A signature with an RSA certificate cannot be made in the browser. One with a P-256 certificate can.
+
 ### Spelling
 
-Spelling is checked in the language each part of the text is marked with:
+In Word documents, spelling is checked in the language each part of the text is marked with:
 
 | Languages                                                                 | When they load                   |
 | ------------------------------------------------------------------------- | -------------------------------- |
@@ -64,7 +79,7 @@ Text in any other language, such as German or Italian, is not checked, and the s
 
 ## When a Document Is View-only
 
-A line above the document starts with "View only." and gives the reason:
+A message starts with "View only." and gives the reason:
 
 | Reason                                                         | What it means                                                                        |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -72,13 +87,17 @@ A line above the document starts with "View only." and gives the reason:
 | "Name is editing this document in another window."             | Someone holds the document, or you do in another tab, app or computer                |
 | "This document uses something the editor can't save yet."      | The editor cannot write this document                                                |
 | "Editing would remove a table and a field from this document." | Saving would lose the parts it names, so the document stays as it is                 |
+| "This kind of file can be read here, but not written."         | The editor opens this kind of Excel or PowerPoint file but cannot save it            |
+| "Editing would remove its macros."                             | A PowerPoint file with macros, which the editor cannot keep                          |
 | "This file can't be edited here."                              | The editor cannot read the file, for example because it is damaged or has a password |
 
-Before you can type, the editor saves the document once in memory and compares the result with the original. It checks text, tables, drawings, pictures, fields, equations, footnotes, comments, links, charts, embedded files and macros. If something would be lost, the document opens for viewing, and you can edit it in Word through the [desktop app](/docs/getting-started/desktop-app).
+Word documents show the reason in a line above the text. The other editors show it when the file opens and again when you try to change something, and take the change back.
 
-## View a Document
+Before you can type, the Word, Excel and PowerPoint editors save the file once in memory and compare the result with the original: text, cell values and formulas, slides, tables, pictures, charts, comments, links, embedded files and macros, among others. If something would be lost, the file opens for viewing, and you can edit it in its own app through the [desktop app](/docs/getting-started/desktop-app).
 
-The viewer cannot change the file. In it you can:
+## View a Word Document
+
+Word documents have a viewer of their own, which cannot change the file. In it you can:
 
 - Zoom in and out, or fit the page to the window
 - Find text with **Find** or **Ctrl+F**
@@ -88,7 +107,9 @@ The viewer cannot change the file. In it you can:
 
 ## Fonts and Privacy
 
-Everything the editor uses comes from your own server. Fonts for writing systems such as Arabic, Hebrew, Hindi, Chinese, Japanese and Korean, and the spelling lists above, are fetched from it only when a document needs them. Emoji are drawn in black and white.
+Everything the editor uses comes from your own server. Fonts for writing systems such as Arabic, Hebrew, Hindi, Chinese, Japanese and Korean, and the spelling lists above, are fetched from it only when a document needs them. Emoji are drawn in colour, with Google's Noto pictures.
+
+Calibri, Cambria, Arial, Times New Roman and Courier New are not free to hand out. Text in them is drawn with fonts of the same letter widths, so lines break where they do in Office.
 
 The document itself is opened and drawn in your browser, and is sent only to your TMA Cloud server.
 

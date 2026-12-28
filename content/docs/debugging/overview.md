@@ -13,11 +13,11 @@ Where to start when something goes wrong in TMA Cloud.
 - **[Audit Issues](/docs/debugging/audit-issues)** - Audit system problems
 - **[Redis Issues](/docs/debugging/redis-issues)** - Redis connection problems
 - **[Docker Issues](/docs/debugging/docker-issues)** - Docker deployment problems
-- **[TMA Office Issues](/docs/debugging/office-issues)** - Word documents that do not open or save in the browser
+- **[TMA Office Issues](/docs/debugging/office-issues)** - Documents that do not open or save in the browser
 
 ## Debugging Steps
 
-1. Read the app and worker logs: `docker compose logs app worker`. For Word documents in the browser, also read `docker compose logs tma-office`. Every request line has a request ID, which is also in the `X-Request-ID` response header
+1. Read the app and worker logs: `docker compose logs app worker`. For documents in the browser, also read `docker compose logs tma-office`. Every request line has a request ID, which is also in the `X-Request-ID` response header
 2. Check `.env` against [Environment Variables](/docs/reference/environment-variables)
 3. Check PostgreSQL with `pg_isready -d "$DATABASE_URL"` and Redis with `redis-cli -u "$REDIS_URL" ping`
 4. Find the error code in [Error Codes](/docs/reference/error-codes)

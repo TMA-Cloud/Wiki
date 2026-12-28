@@ -115,7 +115,7 @@ Every account uses the password `demo-password`:
 | `editor@demo.test` | Sam Rivera  | Sub-user of Alex: download, upload, modify and share |
 | `viewer@demo.test` | Riley Chen  | Sub-user of Alex: download only                      |
 
-Word documents open when TMA Office runs beside the demo: in a checkout of
+Documents open when TMA Office runs beside the demo: in a checkout of
 [tma-office](https://github.com/TMA-Cloud/tma-office), run `cargo xtask pages` and
 `cargo run --release -p tma-office`.
 
