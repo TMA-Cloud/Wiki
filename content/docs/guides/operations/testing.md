@@ -99,9 +99,9 @@ cargo xtask demo
 ```
 
 Starts a complete local instance with sample data, for trying the interface by hand or
-letting an AI agent drive it. Needs Docker. It starts PostgreSQL, Redis and
-a RustFS bucket from `docker-compose.demo.yml` (ports 55432, 56379 and 59000 on
-127.0.0.1), builds the web app with Trunk, runs
+letting an AI agent drive it. Needs Docker. It starts PostgreSQL, Redis,
+a RustFS bucket and TMA Office from `docker-compose.demo.yml` (ports 55432, 56379, 59000
+and 3200 on 127.0.0.1), builds the web app with Trunk, runs
 the server from the checkout at `http://127.0.0.1:3100`, and fills it through the API.
 The server listens on 127.0.0.1 only (`LISTEN_ADDRESS`), so no firewall asks about it.
 The server keeps running until it is stopped.
@@ -115,11 +115,11 @@ Every account uses the password `demo-password`:
 | `editor@demo.test` | Sam Rivera  | Sub-user of Alex: download, upload, modify and share |
 | `viewer@demo.test` | Riley Chen  | Sub-user of Alex: download only                      |
 
-Documents open when TMA Office runs beside the demo: in a checkout of
-[tma-office](https://github.com/TMA-Cloud/tma-office), run `cargo xtask pages` and
-`cargo run --release -p tma-office`.
+Documents open with the released image of TMA Office. To try a checkout of
+[tma-office](https://github.com/TMA-Cloud/tma-office) instead, run `cargo xtask pages` and
+`cargo run --release -p tma-office` there first: the demo uses what already runs on port 3200.
 
-Alex's files cover documents, a spreadsheet, code, pictures and nested folders, with two
+Alex's files cover a Word file, a workbook, slides, a PDF, code, pictures and nested folders, with two
 starred items, a shared folder and a file in the trash. Storage is set in Settings >
 Storage, sign-up is open, and the upload limit is 2 GB.
 

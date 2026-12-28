@@ -150,7 +150,13 @@ This runs the API, the web app and the worker in one process. After changing the
 
 #### 7. Documents in the Browser
 
-Word, Excel, PowerPoint and PDF files open in the browser with [TMA Office](https://github.com/TMA-Cloud/tma-office), a separate server. Docker Compose starts it for you; without it, build and run it yourself. You need curl and trunk 0.22.1:
+Word, Excel, PowerPoint and PDF files open in the browser with [TMA Office](https://github.com/TMA-Cloud/tma-office), a separate server. Docker Compose starts it for you. Without Compose, run its image:
+
+```bash
+docker run -d --name tma-cloud-office --restart unless-stopped -p 127.0.0.1:3200:3200 ghcr.io/tma-cloud/tma-office:latest
+```
+
+Or build and run it from source. You need curl and trunk 0.22.1:
 
 ```bash
 git clone https://github.com/TMA-Cloud/tma-office.git
@@ -159,7 +165,7 @@ cargo xtask pages --release
 cargo run --release -p tma-office
 ```
 
-It listens on `127.0.0.1:3200` and has no settings. TMA Cloud looks for it at a fixed address:
+Either way it answers on `127.0.0.1:3200` and has no settings. TMA Cloud looks for it at a fixed address:
 
 | `APP_ENV`     | Address                  |
 | ------------- | ------------------------ |

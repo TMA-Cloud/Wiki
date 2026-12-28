@@ -45,7 +45,11 @@ The editor draws with WebGPU or WebGL2. Turn on hardware acceleration in the bro
 
 ### "This document can't be shown" or "This file couldn't be opened."
 
-TMA Office cannot read the file, for example because it is damaged, has a password or is another kind of file with the wrong name. Download it and open it on your computer.
+TMA Office cannot read the file, for example because it is damaged or is another kind of file with the wrong name. PowerPoint files with a password show this too. Download the file and open it on your computer.
+
+### "This document has a password."
+
+TMA Office cannot open Word files with a password. Download the file and open it on your computer.
 
 ### "You are signed out"
 

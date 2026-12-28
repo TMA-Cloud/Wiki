@@ -18,9 +18,11 @@ Opening a document in the web app opens it in a new tab. Opening needs the **Dow
 
 A file you cannot edit opens for viewing and says why. See [When a Document Is View-only](#when-a-document-is-view-only).
 
-Older Excel files show their cells but not their charts, pictures or comments, and `.ods` files show values without formatting. A line above the sheet says so.
+Older Excel files show their cells but not their charts, pictures or comments, and `.ods` files show only their values. A line above the sheet says so. A copy saved from an `.ods` file has the results of its formulas, not the formulas.
 
 `.odt` and `.odp` files do not open in the browser. Download them, or open them in the desktop app.
+
+Excel and PDF files with a password ask for it. The Excel file then opens for viewing only. Word and PowerPoint files with a password do not open; download them, or open them in the desktop app.
 
 The desktop app opens every file in the computer's own app, such as Word, and uploads each save. See [Desktop App](/docs/getting-started/desktop-app#open-files-in-desktop-apps).
 
@@ -60,6 +62,10 @@ Without the **Upload & create** permission, the copy is downloaded and the docum
 
 Renaming the document in the editor renames the file in TMA Cloud.
 
+### Print
+
+Printing opens the browser's print dialog. Some browsers, such as Firefox, may not open it from the editor. Then a message offers **Open the PDF**: click it and print from there.
+
 ### PDF Files
 
 In a PDF you can add notes and comments, fill in forms, sign, change text, and move, add or remove pages.
@@ -95,7 +101,7 @@ A message starts with "View only." and gives the reason:
 
 Word documents show the reason in a line above the text. The other editors show it when the file opens and again when you try to change something, and take the change back.
 
-Before you can type, the Word, Excel and PowerPoint editors save the file once in memory and compare the result with the original: text, cell values and formulas, slides, tables, pictures, charts, comments, links, embedded files and macros, among others. If something would be lost, the file opens for viewing, and you can edit it in its own app through the [desktop app](/docs/getting-started/desktop-app).
+Before you can type, the Word, Excel and PowerPoint editors save the file once in memory and compare the result with the original: text, cell values, formulas, formatting inside a cell, slides, tables, pictures, charts, comments, links, embedded files and macros, among others. If something would be lost, the file opens for viewing, and you can edit it in its own app through the [desktop app](/docs/getting-started/desktop-app).
 
 ## View a Word Document
 
