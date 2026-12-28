@@ -103,6 +103,19 @@ Word documents show the reason in a line above the text. The other editors show 
 
 Before you can type, the Word, Excel and PowerPoint editors save the file once in memory and compare the result with the original: text, cell values, formulas, formatting inside a cell, slides, tables, pictures, charts, comments, links, embedded files, macros, workbook protection, a password against changes and digital signatures, among others. If something would be lost, the file opens for viewing, and you can edit it in its own app through the [desktop app](/docs/getting-started/desktop-app).
 
+They also compare looks and settings that the editors cannot keep:
+
+- **Word**: patterned shading, page borders, text effects, effects on pictures, diagonal lines in tables, and tracked table rows
+- **Excel**: the fill and text color of shapes, cropped, turned or recolored pictures, filters by date, automatic data bars, gridline colors, the names that tie macros to a sheet, saved sheet views, Python code, the data of add-ins, and the history of a shared workbook
+- **PowerPoint**: locks on shapes, effects on tables, the timing of some animations, a custom ribbon, and the data of add-ins
+- **All three**: the status of the file, when someone filled it in. In Excel and PowerPoint also the manager and the hyperlink base, and in Excel the categories
+
+Other things are lost without a message, because the document looks the same:
+
+- **Word**: the tips of links, and the tie of a color or font to the theme. The color and font themselves stay
+- **Excel**: which column a list was last sorted by, the choice to ignore an error check, and the file's own note of when it was made and who changed it last. The rows keep their order
+- **PowerPoint**: the setting that removes personal details when PowerPoint saves the file
+
 ## View a Word Document
 
 Word documents have a viewer of their own, which cannot change the file. In it you can:
