@@ -20,6 +20,8 @@ A file you cannot edit opens for viewing and says why. See [When a Document Is V
 
 Older Excel files show their cells but not their charts, pictures or comments, and `.ods` files show values without formatting. A line above the sheet says so.
 
+`.odt` and `.odp` files do not open in the browser. Download them, or open them in the desktop app.
+
 The desktop app opens every file in the computer's own app, such as Word, and uploads each save. See [Desktop App](/docs/getting-started/desktop-app#open-files-in-desktop-apps).
 
 The first document takes longer to open, because the browser downloads the editor and shows how much has arrived. Later documents use the copy the browser kept.
