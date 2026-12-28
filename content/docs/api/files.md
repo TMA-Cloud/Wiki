@@ -988,6 +988,7 @@ Every file object carries `contentVersion`, which every replace raises by one. `
 
 - `404` - File not found or not owned by the user
 - `400` - No file in the request: `No file uploaded`
+- `400` - `baseVersion` is not a whole number: `baseVersion must be a whole number`. Nothing changes.
 - `413` - The file is larger than the maximum upload size, or would take the account past its storage limit
 - `409` - `baseVersion` is not the file's current `contentVersion`: someone else saved after this copy was opened. The refusal is recorded in the audit log as a failed `file.update` with reason `stale_version`.
 - `409` - Someone else holds the file's [edit lock](#edit-locks): "Name is editing this file", or "You are editing this file in the browser" or "You are editing this file on another computer" when it is your own. The refusal is recorded in the audit log as a failed `file.update` with reason `locked` and this message as its error.

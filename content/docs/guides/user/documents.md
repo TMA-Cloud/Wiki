@@ -56,7 +56,7 @@ PDFs have no AutoSave. Save one with **Ctrl+S**.
 
 ### Save As
 
-**Save As** asks for a name and stores a new file beside the open one. The editor goes on with the new file. **Download instead** saves the copy to your computer.
+**Save As** asks for a name and stores a new file beside the open one. The editor goes on with the new file. **Download instead** saves the copy to your computer, under the name you typed.
 
 Without the **Upload & create** permission, the copy is downloaded and the document in TMA Cloud stays as it is.
 
@@ -101,7 +101,7 @@ A message starts with "View only." and gives the reason:
 
 Word documents show the reason in a line above the text. The other editors show it when the file opens and again when you try to change something, and take the change back.
 
-Before you can type, the Word, Excel and PowerPoint editors save the file once in memory and compare the result with the original: text, cell values, formulas, formatting inside a cell, slides, tables, pictures, charts, comments, links, embedded files and macros, among others. If something would be lost, the file opens for viewing, and you can edit it in its own app through the [desktop app](/docs/getting-started/desktop-app).
+Before you can type, the Word, Excel and PowerPoint editors save the file once in memory and compare the result with the original: text, cell values, formulas, formatting inside a cell, slides, tables, pictures, charts, comments, links, embedded files, macros, workbook protection, a password against changes and digital signatures, among others. If something would be lost, the file opens for viewing, and you can edit it in its own app through the [desktop app](/docs/getting-started/desktop-app).
 
 ## View a Word Document
 
