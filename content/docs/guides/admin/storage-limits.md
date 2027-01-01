@@ -27,7 +27,7 @@ Configure storage limits for users in TMA Cloud (first user only).
 4. Enter a number and pick the unit (MB, GB, or TB)
 5. Press Enter or click **Save**. **Use default** removes the limit, and Escape or **Cancel** closes the editor
 
-An empty box also removes the limit. A limit below what the account already stores is refused, with the amount it has to clear. Sub-users show **Inherited**, because they use their owner's quota. An account with a limit shows a small bar under its usage, which turns amber at 80% and red at 95%.
+An empty box also removes the limit. A limit below what the account already stores is refused, with the amount it has to clear. Sub-users show **Inherited** (on a phone, **Owner's storage and limit**), because they use their owner's quota. An account with a limit shows a small bar under its usage, which turns amber at 80% and red at 95%.
 
 ## Storage Usage Monitoring
 
