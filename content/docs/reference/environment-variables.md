@@ -48,7 +48,7 @@ DATABASE_URL=postgresql://user:password@host:5432/tma_cloud_storage?sslmode=requ
 - These query parameters are read: `host`, `hostaddr`, `port`, `dbname`, `user`, `password`, `sslmode`, `sslrootcert`, `sslcert`, `sslkey` and `options`. Any other, such as `connect_timeout`, is ignored with a warning in the log. `application_name` is always `tma-cloud`.
 - `sslmode` has its libpq meaning, the same as in `psql` and `pg_dump`: `disable`, `allow`, `prefer` (use TLS when the server offers it), `require` (encrypt, do not verify the certificate), `verify-ca` (verify against `sslrootcert`), or `verify-full` (also check the host name). Without `sslmode`, the app uses `prefer`.
 - Percent-encode characters that have a meaning in a URL when they appear in the user, password, or database name: `@` as `%40`, `:` as `%3A`, `/` as `%2F`, `%` as `%25`.
-- The URL must name a database. The app does not start without `DATABASE_URL`.
+- Name the database. Without a name, PostgreSQL uses the one named like the user. The app does not start without `DATABASE_URL`.
 
 Background jobs are stored in the `job_queue` and `job_schedules` tables of the same database.
 

@@ -40,8 +40,10 @@ The reverse proxy must also send the forwarding headers. For nginx:
 ```nginx
 proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 proxy_set_header X-Forwarded-Proto $scheme;
-proxy_set_header Host $host;
+proxy_set_header Host $http_host;
 ```
+
+`$http_host` keeps the port of the address. With `$host` nginx drops it, and a share base URL with a port of its own, such as `https://share.example.com:8443`, is not recognized: the whole app is then reachable on that address instead of share links only.
 
 ## Verify the Result
 

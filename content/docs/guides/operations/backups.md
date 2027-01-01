@@ -54,7 +54,7 @@ The words after `--` are the command and its arguments, for example `bash -s -- 
 
 - Uses `pg_dump` with custom format (compressed binary, supports selective and parallel restore)
 - Takes a `--serializable-deferrable` snapshot (consistent read without blocking writes)
-- Verifies the dump with `pg_restore --list` immediately after creation. The dump is written as `<name>.dump.part` and renamed only after this check, so a failed dump leaves no file behind
+- Reads the whole dump with `pg_restore` immediately after creation. The dump is written as `<name>.dump.part` and renamed only after this check, so a dump that failed, was stopped with Ctrl+C, or was cut off leaves no file behind
 - Computes a SHA-256 checksum and writes a `.meta` sidecar file
 - Records each table's estimated row count (from PostgreSQL's statistics) at backup time
 - Auto-prunes its own old backups based on `BACKUP_RETAIN_COUNT` (default 10). The `pre-update-*.dump` files from `update.sh` are not counted or removed
@@ -87,7 +87,7 @@ Output is saved to `backups/<database>_<TIMESTAMP>.dump`, named after the databa
 [INFO]  Database   : tma_cloud_storage
 [INFO]  Collecting table statistics …
 [INFO]  Running pg_dump (custom format, serializable snapshot) …
-[INFO]  Verifying backup integrity (pg_restore --list) …
+[INFO]  Verifying backup integrity (pg_restore) …
 [OK]    Backup contains 145 TOC entries.
 [INFO]  Computing SHA-256 checksum …
 
@@ -132,17 +132,17 @@ public.job_queue=64
 
 The restore process:
 
-1. Checks the backup file before touching the database: its SHA-256 checksum, and that `pg_restore` can read it. A file it cannot read is refused with a message.
+1. Checks the backup file before touching the database: its SHA-256 checksum, and that `pg_restore` can read it to its end. A file it cannot read is refused with a message.
 2. Asks you to confirm by typing the database name.
 3. Stops the `app` and `worker` services when it runs against the Compose project, so nothing writes during the restore. With a host or `DB_CONTAINER` database, stop the API and the worker yourself first.
 4. Restores into a new scratch database (`tma_restore_<TIMESTAMP>`) in `--single-transaction` mode. Your current database is not touched yet.
-5. Only when that worked, renames your current database aside and renames the restored one into its place. It then drops the old one. If the rename fails, the old database is put back.
-6. Runs `ANALYZE` to update query planner statistics.
-7. Reports table and row counts so you can check the result.
-8. Clears the Redis cache of the Compose project with `FLUSHDB` on the database in `REDIS_URL`, because cached rows from before the restore may no longer exist. Redis holds only cache entries and event messages. With a host or `DB_CONTAINER` database, run `FLUSHDB` yourself or wait 10 minutes for the entries to expire.
+5. Only when that worked and the scratch database holds tables, renames your current database aside and the restored one into its place, in one transaction, so a whole database always has the name. It then clears the Redis cache (step 6) and drops the old database.
+6. Clears the Redis cache of the Compose project with `FLUSHDB` on the database in `REDIS_URL`, because cached rows from before the restore may no longer exist. Redis holds only cache entries and event messages. With a host or `DB_CONTAINER` database, run `FLUSHDB` yourself or wait 10 minutes for the entries to expire.
+7. Runs `ANALYZE` to update query planner statistics.
+8. Reports table and row counts so you can check the result.
 9. Starts the services it stopped. It does this even when the restore fails.
 
-If the restore fails at any step, the script says so and your database keeps its data. It also drops the scratch database. While it runs, the server needs enough free disk space for two copies of the database.
+If the restore fails or is stopped, also with Ctrl+C, the script says which data the database holds. Before the swap in step 5, your database is unchanged and the scratch database is dropped. After it, the restored data is in place. When Ctrl+C also stopped a command its output was piped into, such as `tee`, the script says this on the terminal, or in `backups/restore-<TIMESTAMP>.log` when there is none. If PostgreSQL does not answer, the script says how to tell: when a database `tma_pre_restore_<TIMESTAMP>` exists, it holds the previous data. While it runs, the server needs enough free disk space for two copies of the database.
 
 The restored data opens only with the encryption key file from the time of the backup or a later one, since rotation keeps older key versions.
 
@@ -152,7 +152,7 @@ The restored data opens only with the encryption key file from the time of the b
 ./db-backup-restore.sh verify backups/tma_cloud_storage_20260115T020000Z.dump
 ```
 
-Checks the SHA-256 checksum against the `.meta` file and inspects the dump TOC without restoring.
+Checks the SHA-256 checksum against the `.meta` file and reads the whole dump with `pg_restore`, without restoring it. This also finds a dump that was cut off.
 
 ## List Backups
 

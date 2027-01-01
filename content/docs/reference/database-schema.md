@@ -454,14 +454,15 @@ This is the query used for search terms of three characters or more. Terms of on
 SELECT * FROM files
 WHERE user_id = $1 AND deleted_at IS NULL
   AND (
-    lower(name) LIKE lower($2) || '%'
+    lower(name) LIKE '%' || lower($2) || '%'
     OR lower(name) % lower($2)
   )
 ORDER BY
   CASE
     WHEN lower(name) = lower($2) THEN 1
     WHEN lower(name) LIKE lower($2) || '%' THEN 2
-    ELSE 3
+    WHEN lower(name) LIKE '%' || lower($2) || '%' THEN 3
+    ELSE 4
   END ASC,
   similarity(lower(name), lower($2)) DESC NULLS LAST,
   modified DESC;

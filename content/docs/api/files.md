@@ -136,7 +136,7 @@ An array of file and folder objects matching the search query.
 ]
 ```
 
-Characters in `q` match literally. `%` and `_` are not wildcards, so searching for `50%` finds names that start with or resemble `50%`, not every name.
+Characters in `q` match literally. `%` and `_` are not wildcards, so searching for `50%` finds names that contain or resemble `50%`, not every name. Exact names come first, then names that start with the term, then names that contain it, then similar ones. One or two characters match only the start of a name.
 
 Searching does not count as reading. The `accessedAt` values returned are unchanged by the search itself.
 
@@ -235,7 +235,7 @@ An array of file objects, same shape as [List Files](#list-files), plus `openedB
 "openedBy": { "id": "user_123", "name": "Sam Rivera" }
 ```
 
-`openedBy` is the account owner or one of its sub-users, and `name` falls back to the email when the user has no name. A new upload names the person who uploaded it. It is left out for share-link visitors, deleted users and reads from before the server recorded it. The dashboard's **Recent files** shows it as "Opened 2:18 AM by Sam Rivera", or "by you".
+`openedBy` is the account owner or one of its sub-users, and `name` falls back to the email when the user has no name. A new upload or a save names the person who made it. It is left out for share-link visitors, deleted users and reads from before the server recorded it. The dashboard's **Recent files** shows it as "Opened 2:18 AM by Sam Rivera", or "by you".
 
 ## Upload File
 
@@ -547,7 +547,7 @@ Share or unshare files. Creates share links if they don't exist, or removes shar
 
 - `ids`: Required. Must be a non-empty array of strings.
 - `shared`: Optional, `true` when left out. Must be a boolean.
-- `expiry`: Optional. One of `"7d"`, `"30d"`, or `"never"`; `"7d"` when left out. Sharing an item again keeps its link and starts the expiry anew.
+- `expiry`: Optional. One of `"7d"`, `"30d"`, or `"never"`; `"7d"` when left out. Sharing an item again keeps its link and starts the expiry anew; nothing is added to or taken off the link.
 
 When sharing, every ID must be a file or folder in the caller's account that is not in Trash. Otherwise the request returns `404` with `{ "message": "File not found" }` and no link is created for any of the IDs.
 
@@ -604,7 +604,7 @@ Get existing share links for multiple files without creating new ones.
 
 Link files to their parent folder's share link. If the parent folder is shared, the files will be added to that share.
 
-This endpoint links synchronously and returns the resulting share URLs. Uploads and folder creations inside a shared folder are linked automatically as well, but on the `share-linking` background queue, so the link is written shortly after the response.
+This endpoint links synchronously and returns the resulting share URLs. Uploads, new folders and copies inside a shared folder are linked automatically as well, but on the `share-linking` background queue, so the link is written shortly after the response. A move or a restore links its items itself, in the same transaction, and leaves off the link what was taken off it before.
 
 **Request Body:**
 
@@ -874,7 +874,7 @@ Download a single file or a folder (folders are returned as a ZIP archive).
 **Response:**
 The raw file content or a ZIP archive.
 
-Folder ZIPs are built as they stream. If the client disconnects, the server stops the archive and closes the storage and database resources it was using. A folder download does not block uploads or other operations on the account while it runs.
+Folder ZIPs are built as they stream. If the client disconnects, the server stops the archive and closes the storage and database resources it was using. A folder download does not block uploads or other operations on the account while it runs. A file replaced during the download is sent with its new contents, and one deleted, trashed or taken out of the share is left out.
 
 Entry names in a ZIP replace `: * ? " < > |` and control characters with `_` and drop trailing dots and spaces, so the archive extracts on Windows. The stored names do not change. A file whose name is already in the archive gets a number, as in `photo (1).jpg`; names that differ only in case count as the same. Folders with the same path become one. See [File Names](/docs/concepts/file-system#file-names).
 
@@ -1161,7 +1161,7 @@ A Server-Sent Events stream. The first message is `{"type": "connected", "messag
 - `type` is `file.uploaded`, `file.updated`, `file.renamed`, `file.moved`, `file.copied`, `file.starred`, `file.shared`, `file.deleted`, `file.restored`, `file.permanently_deleted` or `folder.created`. The fields of `data` depend on it.
 - A request that changes several items sends one `file.batch` message, whose `data.events` is an array of such messages. An empty array means the client missed some changes and should list again.
 - A comment line (`: keepalive`) arrives every 30 seconds while nothing changes.
-- An account's 21st open stream is refused with `429`.
+- Each login can hold 20 open streams, and sub-users are counted apart from the account owner. The 21st is refused with `429`.
 
 ## Related Topics
 

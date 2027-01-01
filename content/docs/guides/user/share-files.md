@@ -21,8 +21,12 @@ Create shareable links for files and folders in TMA Cloud.
 3. Choose an expiry option
 4. Everything in the folder, including subfolders, is reachable through the link
 
-Anything you add to the folder later by upload, new folder, copy, or move is
+Anything you add to the folder later by upload, new folder, copy, move, or restore is
 included in the share automatically, including items in subfolders.
+
+The exception is a file or folder inside the shared folder that is not part of its share. It stays
+off the link when you move it within the shared folder or restore it from Trash, and what you add
+to such a folder is not included either.
 
 An item you move out of the shared folder is no longer reachable through the
 folder's link.
@@ -38,6 +42,8 @@ the folder's link. No new link is made.
 3. Choose an expiry option
 4. A share link is created for each selected item
 
+If some of the items already have a link, the dialog lists each item with its link and how long it lasts. Click **Share the other item** (or **Share the other 3 items**) to share the rest; the existing links keep their expiry.
+
 ## Share Link Expiry
 
 ### Expiry Options
@@ -52,7 +58,7 @@ To change the expiry of an active link, stop sharing the item and share it again
 
 ### Expired Links
 
-- Items whose link has expired stay in the **Shared** section, without the link icon, until the cleanup below. Sharing one again renews its link
+- Items whose link has expired stay in the **Shared** section, without the link icon, until the cleanup below. To renew the link, open **Share** on the item, choose an expiry and click **Share again**. The address stays the same, and items you took off the link stay off it
 - Anyone visiting an expired link sees a "Link expired" page
 - A background job removes expired share links every Sunday at 06:10 UTC
 
@@ -63,11 +69,11 @@ To change the expiry of an active link, stop sharing the item and share it again
 - Go to **"Shared"** section
 - Items with an active link have a link icon beside their name. Point at it to see when the item was shared and how long the link lasts
 
-The **Share** dialog of a shared item says how long its link has left, for example "27 days, 19 hours remaining". Open **Get Info** on a shared file or folder to see how much time remains. A link with no expiration shows **Never expires**.
+The **Share** dialog of a shared item says how long its link has left, for example "27 days, 19 hours remaining". With several items selected, it says so for each one. Open **Get Info** on a shared file or folder to see how much time remains. A link with no expiration shows **Never expires**.
 
 ### Copying Links
 
-- Right-click a shared item → **Copy link** (with several selected, every shared item's link is copied, one per line)
+- Right-click a shared item → **Copy link** (with several selected, every shared item's link is copied, one per line). An item shared only through its folder has no link of its own to copy
 - Or open **Share** on it and use **Copy** at the end of its link
 
 A shared item shows a link icon beside its name, in the list and on grid tiles. Hover the icon to see when it was shared and how long the link lasts. Once a link expires the icon goes away.

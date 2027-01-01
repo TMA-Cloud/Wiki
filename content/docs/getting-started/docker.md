@@ -126,7 +126,16 @@ The S3-compatible bucket is not set in `.env`. After the first account is create
 
 These containers read the password as written, without percent-decoding. `setup.sh` and `rotate.sh` write hex passwords, which need no encoding. If you set a password yourself, use only letters, digits, `-`, `.`, `_`, and `~`.
 
-**Database access from host:** To run `tma-server` commands that need the database (e.g. bulk import) from the host, the DB port must be reachable. In `docker-compose.yml`, uncomment the postgres `ports` entry (e.g. `127.0.0.1:5432:5432`).
+**Database access from host:** To run `tma-server` commands that need the database (e.g. bulk import) from the host, the DB port must be reachable. Publish it in `compose.override.yml`, then run `docker compose up -d`:
+
+```yaml
+services:
+  postgres:
+    ports:
+      - '127.0.0.1:5432:5432'
+```
+
+Do not change `compose.yml` for this: `update.sh` keeps a file you edited, so nothing new in it would apply. See [Files You Edited](/docs/guides/operations/updating#files-you-edited).
 
 ### PostgreSQL Settings
 

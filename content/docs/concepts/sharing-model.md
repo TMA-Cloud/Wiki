@@ -26,7 +26,8 @@ Share links provide public access to files and folders without requiring authent
 - **Download:** Files can be downloaded via share link
 - **Own items only:** A link can only be created for files and folders in the caller's account that are not in Trash. A request that includes any other ID returns **404 Not Found** and creates no link
 - **Trash:** An item in Trash is not reachable through a link. Trashing the shared file or folder makes the link return **404 Not Found**; trashing an item inside a shared folder removes it from the listing and blocks its download. The link rows are kept, so restoring the item makes it reachable again, until the link expires
-- **Moved out:** Moving an item out of a shared folder takes it, and everything in it, off that folder's link. The same happens when an item is restored to a place outside the shared folder. An item with a link of its own keeps that link
+- **Moved out:** Moving an item out of a shared folder takes it, and everything in it, off that folder's link. The same happens when an item is restored to a place outside the shared folder. An item with a link of its own keeps that link. An item restored into a folder that was shared while the item was in Trash joins its link. One that was taken off the link before stays off it, with everything in it
+- **Moved within:** Moving an item inside a shared folder changes nothing on that folder's link: what was on it stays on it, and what was taken off it stays off, also when the folder around it is moved. The item joins only links that did not cover the place it came from, such as the link of a subfolder it is moved into, and joins them with everything in it
 
 ## Accessing Shared Content
 
@@ -47,21 +48,25 @@ Share a single file with a unique link.
 Share entire folders, including all contents. The whole subtree is linked to
 the share, so subfolders are reachable through the same link.
 
-### Multiple Files Share
+### Several Items at Once
 
-Link multiple files to a single share link.
+Sharing several items makes one link for each. To give out one link, put them in a folder and share that.
 
 ### Adding to a Shared Folder
 
 Items added to a shared folder after it is shared are linked into the same
 share automatically.
 
-The link is written by the `share-linking` background queue, not by the upload
-request. The request runs one indexed lookup to see whether the parent folder
-belongs to a share, and queues the job only if it does. Jobs are keyed per
-account, so uploads into the same share are applied in order. A new item can
-therefore take a moment to appear on the public link after the upload finishes.
-If the queue is unavailable, the link is written inline instead.
+For uploads, new folders and copies, the link is written by the `share-linking`
+background queue, not by the request. One indexed lookup shows whether the
+parent folder belongs to a share, and the job is queued only if it does. Jobs
+are keyed per account, so uploads into the same share are applied in order. A
+new item can therefore take a moment to appear on the public link after the
+upload finishes. If the queue is unavailable, the link is written inline
+instead.
+
+Moved and restored items are linked by the move or restore itself, in the same
+transaction.
 
 ## Share Link URLs
 
@@ -81,7 +86,7 @@ When configured:
 http://share.your-domain.com/s/{token}
 ```
 
-Share domain middleware blocks all routes except `/s/*`, `/health`, and `/metrics`. It looks at the `Host` header and at every name a known proxy sends in `X-Forwarded-Host`; one of them being the share domain is enough.
+Share domain middleware blocks all routes except `/s/*`, `/health`, and `/metrics`. It looks at the `Host` header (`:authority` in HTTP/2) and at every name a known proxy sends in `X-Forwarded-Host`; one of them being the share domain is enough.
 
 ## Link Expiration
 
@@ -93,12 +98,12 @@ When creating or re-sharing a link, the user selects one of:
 - **30 days**
 - **No expiration**
 
-In the API, sharing an item again keeps its link and sets the new expiry. The apps ask for an expiry only when an item has no active link; to change it, stop sharing and share again, which makes a new link.
+In the API, sharing an item again keeps its link and sets the new expiry. The apps ask for an expiry only for items without an active link; to change the expiry of an active link, stop sharing and share again, which makes a new link.
 
 ### Expired Link Behavior
 
 - Expired links return **410 Gone** on the public page with a "Link expired" message
-- The **Shared** page in the file manager still lists items whose link has expired, without the link icon. Sharing one again renews its link
+- The **Shared** page in the file manager still lists items whose link has expired, without the link icon. **Share again** in the Share dialog renews its link and keeps the address. Items you took off the link stay off it
 - Downloads and ZIP exports for expired links are blocked with the same 410 response
 
 ### Auto-Cleanup
@@ -118,8 +123,9 @@ The shared time is set when an item joins a share. Re-sharing an active item kee
 
 ### Revoking Shares
 
-- Unshare from the context menu or the toolbar
+- Click **Stop sharing** in the Share dialog of the item
 - The link stops working at once
+- Unsharing a folder also ends the links of items inside it
 
 ## Security Considerations
 

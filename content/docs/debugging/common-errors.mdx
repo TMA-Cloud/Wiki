@@ -35,9 +35,13 @@ Frequently encountered errors and step-by-step diagnosis.
 
 4. **Firewall / network.** If Postgres runs on another machine, confirm the port is reachable: `nc -zv <host> 5432`.
 
-### Symptom: "DATABASE_URL is not set" or "DATABASE_URL must name a database"
+### Symptom: "DATABASE_URL is not set" or "DATABASE_URL must be a URL such as postgresql://user:password@host:5432/database"
 
-The backend and worker stop at startup. Set `DATABASE_URL` in `.env` with a database name after the last `/`, for example `postgresql://postgres:password@localhost:5432/tma_cloud_storage`. The same check applies to `REDIS_URL`.
+The backend and worker stop at startup, because `DATABASE_URL` is missing or is not a URL. Set it in `.env`, for example `postgresql://postgres:password@localhost:5432/tma_cloud_storage`. They stop in the same way with "REDIS_URL is not set".
+
+### Symptom: `database "<user>" does not exist`, or the Tables Are in the Wrong Database
+
+`DATABASE_URL` has no database name after the host. Startup does not stop for that: PostgreSQL then uses the database named like the user, and for the user `postgres` that one exists, so TMA Cloud creates its tables in it. Add the name after the last `/`. `db-backup-restore.sh` refuses such a URL with "DATABASE_URL must name a database".
 
 ## Encryption Key Errors
 

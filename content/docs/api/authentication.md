@@ -165,7 +165,7 @@ This endpoint:
 
 - `oldPassword`: Required. String, 1–128 characters.
 - `newPassword`: Required. String, 8–128 characters and at most 72 bytes in UTF-8. Must be different from `oldPassword`.
-- `mfaCode`: Required when the account has MFA enabled. A 6-digit TOTP code or an 8-character backup code. Anything else is refused with `401 Invalid MFA code.`
+- `mfaCode`: Required when the account has MFA enabled. A 6-digit TOTP code or an 8-character backup code. Anything else is refused with `400 Invalid MFA code.` It is checked last, so a refused change does not use up a backup code.
 
 **Response (success):**
 
@@ -182,10 +182,10 @@ On success, all existing sessions and tokens are invalidated. The user must log 
 - `401 Not authenticated`
 - `403 Password change is currently disabled by the administrator`
 - `403 For your security, please log in again before changing your password.`
-- `400 MFA verification code is required to change your password.`
-- `401 Invalid MFA code.`
 - `400 Current password is incorrect`
 - `400 New password must be different from the current password`
+- `400 MFA verification code is required to change your password.`
+- `400 Invalid MFA code.`
 - `400 Password change is not available for this account` [Accounts with no password]
 
 Failed attempts are recorded as `auth.password_change` audit events with a `reason` in the metadata.

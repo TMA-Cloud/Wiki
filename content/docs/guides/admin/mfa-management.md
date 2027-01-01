@@ -17,7 +17,7 @@ What the administrator sees of two-factor authentication, and how users set it u
 
 ### View MFA Status
 
-- The **Registered users** list shows each user's MFA status (**On** or **Off**), and above it how many users have MFA on, with the adoption percentage and a bar
+- The **Registered users** list shows each user's MFA status (**On** or **Off**), and above it how many users have MFA on, with the adoption percentage and a bar (a narrow window or a phone shows only the count)
 
 ### MFA Configuration
 

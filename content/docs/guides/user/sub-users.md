@@ -61,7 +61,7 @@ Changes take effect on the sub-user's next request. They do not need to log in a
 
 ### What Sub-users See
 
-Actions a sub-user does not have permission for are hidden from the interface. A sub-user without **Upload & create** has no Upload button, no drop zone, and no **New folder** option; one without **Move to trash** has no Delete entry in the context menu.
+Actions a sub-user does not have permission for are hidden from the interface. A sub-user without **Upload & create** has no Upload button, no drop zone, and no **New folder** option; one without **Move to trash** has no Delete entry in the context menu. One without **Modify** cannot drag items onto a folder. One without **Download** has no **Download** in the menus.
 
 If a request is made anyway, the server rejects it with `403` and a message naming the missing permission.
 

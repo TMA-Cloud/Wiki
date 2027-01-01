@@ -15,7 +15,7 @@ Manage users in TMA Cloud (first user only).
 
 Sub-users appear in this list under the account they belong to.
 
-Accounts load automatically in cursor batches as you scroll. Each batch keeps an owner and all of its sub-users together; there are no Previous/Next controls.
+Accounts load automatically in cursor batches as you scroll. Each batch keeps an owner and all of its sub-users together; there are no Previous/Next controls. If a batch cannot be loaded, click **Try again** at the end of the list.
 
 ### Viewing Active Desktop Clients
 

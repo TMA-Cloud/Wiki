@@ -14,6 +14,8 @@ Serve share links from their own domain (first user only).
 3. Enter custom base URL (e.g., `https://share.example.com`)
 4. Click **Save**
 
+Use an address other than the one people sign in at. The app refuses its own address, because only share links open on the share domain.
+
 Clear the field and save to go back to the address people sign in at.
 
 ### Default Behavior

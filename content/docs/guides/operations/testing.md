@@ -275,6 +275,8 @@ Checks staged files only:
 - A `Signed-off-by` line (`git commit -s`)
 - No `Co-authored-by` trailer naming an AI tool (Claude, Copilot, Codex, Cursor, Gemini and
   others); co-authors who are people are allowed
+- No line such as "Generated with [Claude Code]", "Generated-by: Claude" or "Assisted-by: Claude"
+  that credits one of these tools
 
 ### `pre-push`
 
@@ -296,9 +298,11 @@ Bypass a hook with `--no-verify` only when you have a reason to.
 - Clippy and tests for the desktop app and Cloud Drive on Windows and macOS, since each
   system has its own drive adapter
 - `shellcheck` on the install scripts and git hooks
-- `cargo deny check` with `deny.toml`: known vulnerabilities and yanked releases from the
-  RustSec advisory database, licenses, and that every crate comes from crates.io. The
-  advisory database is read fresh on every run, so a new advisory fails `main` too
+- `cargo deny check` with `deny.toml`: licenses, and that every crate comes from crates.io
+
+`.github/workflows/advisories.yml` looks for known vulnerabilities and yanked releases in the
+RustSec advisory database, every day and when the dependencies change. It runs apart from
+CI, so a new advisory does not hold up other changes.
 
 A newer push to a pull request cancels its older run; runs on `main` always finish.
 

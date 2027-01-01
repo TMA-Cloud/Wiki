@@ -31,13 +31,13 @@ The worker must run in production. Without it, file operations, object cleanup a
 
 ### Queues
 
-| Queue                     | Work                                                                                                            |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `background-maintenance`  | Runs the scheduled cleanup jobs below                                                                           |
-| `orphan-maintenance`      | Runs admin-requested orphan scans and selected cleanup                                                          |
-| `account-file-operations` | Copies files, handles large moves and restores, performs permanent deletion, and continues sliced trash cleanup |
-| `object-cleanup`          | Deletes objects of deleted files, and unreferenced or superseded ones after upload, replace, or save errors     |
-| `share-linking`           | Adds newly created items to the shares their parent folder belongs to                                           |
+| Queue                     | Work                                                                                                                                 |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `background-maintenance`  | Runs the scheduled cleanup jobs below                                                                                                |
+| `orphan-maintenance`      | Runs admin-requested orphan scans and selected cleanup                                                                               |
+| `account-file-operations` | Copies files, moves large selections to the trash and restores them, performs permanent deletion, and continues sliced trash cleanup |
+| `object-cleanup`          | Deletes objects of deleted files, and unreferenced or superseded ones after upload, replace, or save errors                          |
+| `share-linking`           | Adds uploaded, copied and new items to the shares of the folder they are in                                                          |
 
 Failed jobs retry with exponential backoff, up to a limit per queue. A job that is refused for a reason another try cannot change, such as a copy that would pass the storage limit or whose destination folder is gone, fails on the first attempt. A worker marks each job it runs every 20 seconds. A job not marked for two minutes, because its worker crashed or was stopped, goes back in the queue, and so does one left running past its time limit. Finished jobs are kept for a while (one hour to 30 days, depending on the queue) and then removed.
 
@@ -84,7 +84,7 @@ Session and operation-result cleanup use bounded batches of 5,000 rows, with at 
 
 The folder aggregate check recomputes `aggregate_size`, `aggregate_file_count`, and `aggregate_folder_count` from the rows themselves, one account at a time, and logs how many folders held a wrong value. Incremental trigger maintenance can drift because a negative delta is clamped at zero rather than carried, so this run both repairs the columns and makes the drift visible. A repaired count above zero is worth investigating: it means some write path is not maintaining the totals. The run is capped at 20 minutes and continues from the start of the account list on the next schedule.
 
-Share-linking jobs are not scheduled. An upload or folder creation inside a shared folder queues one, and the worker adds the new subtree to every share the parent belongs to. The job is keyed per account, so a burst of uploads serializes instead of racing, and it is safe to retry. The request itself pays only one indexed lookup to see whether the parent is shared at all. If the queue is unavailable, the producer links inline rather than leaving the items off the link.
+Share-linking jobs are not scheduled. An upload, new folder or copy into a shared folder queues one, and the worker adds the subtree to every share the parent belongs to. The job is keyed per account, so a burst of uploads serializes instead of racing, and it is safe to retry. The request itself pays only one query to see whether any of their folders is shared. If the queue is unavailable, the producer links inline rather than leaving the items off the link. A move and a restore add their items themselves, so that what was taken off a link stays off it: a move joins only the shares that did not cover the item's old place, and a restore only those made while the item was in Trash.
 
 Object cleanup accepts storage keys only. Deletion is idempotent, is sent in S3 batches of up to 1,000 keys, and retries independently of the request that created or replaced the object. If the queue is unavailable, the producer attempts the deletion inline.
 

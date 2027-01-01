@@ -425,7 +425,7 @@ Update the share base URL configuration (first user only).
 
 **Validation:**
 
-- `url`: Optional. Must be a valid URL.
+- `url`: Optional. Must start with `https://` or `http://` and name a host, otherwise `400 Share base URL must start with https:// or http://`. The address the request itself is sent to is refused with `400 This is the address of the app itself. Share links need an address of their own.`
 
 **Note:** Set `url` to `null` to clear the configuration and use the request origin instead.
 
@@ -805,7 +805,7 @@ Queue a read-only storage/database scan on the background worker. Nothing is del
 
 **Query Parameters:**
 
-- `graceMinutes`: Optional. Defaults to 1440 (24 hours). A value below 60 counts as 60, and one above 525600 (1 year) as 525600. Items younger than this are held back on both sides so in-flight uploads are never reported.
+- `graceMinutes`: Optional. Defaults to 1440 (24 hours). A whole number from 60 to 525600 (1 year); anything else is refused with `422`. Items younger than this are held back on both sides so in-flight uploads are never reported.
 - `jobId`: Poll a scan started by an earlier request. Do not send it with `graceMinutes`.
 
 **Initial response (202):**
@@ -893,7 +893,7 @@ Queue deletion of the named orphans on the background worker. Each entry is re-v
 
 - `storageKeys`: Optional. Array of strings, at most 500 entries.
 - `fileIds`: Optional. Array of strings, at most 500 entries.
-- `graceMinutes`: Optional. Same range and default as for the scan.
+- `graceMinutes`: Optional. Same default as for the scan. A value below 60 counts as 60, and one above 525600 as 525600.
 
 At least one of `storageKeys` or `fileIds` must be non-empty.
 

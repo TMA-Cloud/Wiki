@@ -39,7 +39,7 @@ Everything else is allowed, including spaces, accents, emoji, the narrow no-brea
 Where a name has to become a Windows file, it is translated rather than refused:
 
 - **Folder ZIP downloads** replace `: * ? " < > |` with `_` and drop trailing dots and spaces in each entry, as browsers do for single downloads. Files that end up with the same name are numbered, as in `photo (1).jpg`.
-- **The Cloud Drive** shows each reserved character, and a trailing dot or space, as the private-use character `U+F000` plus its code, the mapping Cygwin, WSL and Syncthing use. Renames and saves turn it back, so the stored name never changes. WSL and Git Bash show the original characters.
+- **The Cloud Drive** on Windows shows each reserved character, and a trailing dot or space, as the private-use character `U+F000` plus its code, the mapping Cygwin, WSL and Syncthing use. Renames and saves turn it back, so the stored name never changes. WSL and Git Bash show the original characters. On Linux and macOS the drive shows names as they are stored.
 
 ### Folder Depth
 
@@ -70,14 +70,14 @@ Copies, moves and pastes keep both instead, giving the new item a numbered name 
 - **Streaming:** Files streamed without loading into memory
 - **Upload:** Files encrypted and streamed directly to the bucket
 - **Download:** Files streamed from storage to client; single-file downloads support HTTP `Range` (partial content) for seeking
-- **ZIP Archives:** The list of entries is read in pages of 20,000, and no database connection is held between pages, so a slow download holds up no other. Entries are streamed one at a time. Each entry already carries its wrapped data key, so no per-file key lookup is made. The archive stops when the client disconnects
+- **ZIP Archives:** The list of entries is read in pages of 20,000, and no database connection is held between pages, so a slow download holds up no other. Entries are streamed one at a time. Each file's row is read again right before it is sent. The archive stops when the client disconnects
 
 ### Performance
 
 - Streaming prevents memory exhaustion for large files (>1GB)
 - Rename operations update database metadata without moving stored objects
 - Copy operations are queued on the background worker, use server-side object-store copies (24 at once), and read folder trees once before batched inserts
-- File lists use stable cursor batches and load continuously as the user scrolls. Only visible grid/list rows plus a small overscan are rendered
+- File lists use stable cursor batches and load continuously as the user scrolls. After a failed batch the app waits for **Try again** instead of asking again by itself. Only visible grid/list rows plus a small overscan are rendered
 - Folder sizes and descendant counts are maintained by database triggers. Size sorting reads the folder's rows and orders them by those stored totals instead of walking a folder tree during a listing. Nothing recomputes them on read; a weekly worker job recomputes them from the rows and reports any folder whose stored totals were wrong. See [Background Workers](/docs/guides/operations/background-workers#maintenance-schedule)
 
 ### Path Management
@@ -162,7 +162,7 @@ See [Storage Management](/docs/concepts/storage-management#storage-limits).
 - PostgreSQL pg_trgm extension for fuzzy text matching
 - GIN index on file names for fast searches
 - Prefix matching for short queries
-- Indexed trigram matching for longer queries
+- Longer queries match anywhere in a name, or similar names, through the trigram index
 - User-scoped searches
 - `%` and `_` in a query match literally, not as wildcards
 

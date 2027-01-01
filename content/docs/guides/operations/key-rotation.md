@@ -38,11 +38,13 @@ What it does:
 
 1. Copies `.env` and `secrets/file_encryption_key` to `.rotate-backup/`
 2. **key:** Adds the next key version to `secrets/file_encryption_key` and keeps the older lines. The new version is above every version in the file and every version in the `kek_checks` table, so a number left by an earlier failed attempt is never reused
-3. **db:** Has the app change its own database role's password, then writes it into `DATABASE_URL` in `.env`. The user, host, database, and parameters in the URL stay as they are
+3. **db:** Has the app change its own database role's password, then writes it into `DATABASE_URL` in `.env`. The user, host, database, and parameters in the URL stay as they are. If the database does not say whether it took the password, the script stops and names the `.env` with the new one, `.rotate-backup/env.new`
 4. **redis:** Writes the new password into `REDIS_URL` in `.env`. The `redis` container reads it from there when it is recreated
 5. Recreates the containers that use the changed files and waits until they are healthy
 6. **key:** Rewraps the stored file keys and the bucket secret under the new version
 7. Deletes `.rotate-backup/`. A run that stops before it changes anything deletes it too
+
+From step 3 until the containers are healthy, Ctrl+C and a dropped SSH session do not stop the rotation; it finishes first. When there is no terminal left to write to, the rest of its output goes to `rotate.log` in the install directory.
 
 The containers restart once, so the app is unavailable for a few seconds. Sessions are kept: Redis keeps its data, and sign-in tokens do not depend on these values.
 

@@ -142,7 +142,7 @@ Print the bucket's current lifecycle rules.
 
 Use when you have existing data on disk and want it in the app's S3 bucket with encryption and DB records. Copying files directly into the bucket would skip encryption and the `files` table. Requires a bucket saved in **Settings** → **Storage** and the app's `FILE_ENCRYPTION_KEY` (or `FILE_ENCRYPTION_KEY_FILE`).
 
-**Requirement:** the source folder must be readable by the command. In Docker, mount it into the app container, or run `tma-server` on the host with the database reachable (uncomment the postgres `ports` in `docker-compose.yml`, e.g. `127.0.0.1:5432:5432`).
+**Requirement:** the source folder must be readable by the command. In Docker, mount it into the app container, or run `tma-server` on the host with the database port published (see [Database and Redis Credentials](/docs/getting-started/docker#database-and-redis-credentials)).
 
 ```bash
 # Dry run: count folders, files and total size only
@@ -228,7 +228,7 @@ Remove the built image.
 make help
 ```
 
-List the available targets and configuration variables.
+Print the common targets with a line on each: the image build, `ci`, `fmt`, `house`, `web`, `desktop` and `hooks`.
 
 ### Docker Compose
 

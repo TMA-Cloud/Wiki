@@ -45,7 +45,7 @@ When you upload into a folder that already has a file with the same name (compar
 - **Replace** uploads the new content into the existing file. Its ID, share links and star stay the same.
 - **Keep both** uploads the new file beside it with a number added, for example `document (1).pdf`.
 
-Choose for each file, or use **Replace all** or **Keep all**. **Cancel** uploads nothing, including the files whose names were free. Files inside an uploaded folder are not asked about: they go into the folder of the same name, and a clashing file there gets a number.
+Choose for each file, or use **Replace all** or **Keep all**. **Cancel** uploads nothing, including the files whose names were free. A sub-user without **Modify** cannot replace files: the dialog says so, and the new file is kept with a number added. Files inside an uploaded folder are not asked about: they go into the folder of the same name, and a clashing file there gets a number.
 
 The check covers the items loaded in the open folder. In a very large folder, a name further down the list that has not been loaded yet gets a number instead of a question.
 
@@ -94,9 +94,9 @@ On a phone (or a tablet with a touch screen) the browser shows a compact header 
 
 These keys work in the browser and the desktop app. A sub-user's keys do only what its permissions allow, like the menus:
 
-- **Arrow keys:** Up and Down move the selection by one row. With nothing selected, the first press selects the first item
+- **Arrow keys:** Up and Down move the selection by one row; in the grid they stay in the same column, and Left and Right move by one item. With nothing selected, the first press selects the first item
 - **Home / End:** Select the first or last item
-- **Page Up / Page Down:** Move the selection by ten rows
+- **Page Up / Page Down:** Move the selection by ten rows in the list, or by about ten items in whole rows in the grid
 - **Shift+Arrow, Shift+Home, Shift+End, Shift+Page Up/Down:** Select a range from the anchor (the item where the range started) to the new item. Turning back shrinks the range
 - **Type a name:** Typing the first letters of a name selects the next matching item and scrolls it into view. Case is ignored
 - **Same letter again:** Pressing one letter repeatedly (for example **r**, **r**, **r**) moves through every item that starts with it, then wraps to the top of the list. This works however fast you press it
@@ -114,13 +114,13 @@ These keys work in the browser and the desktop app. A sub-user's keys do only wh
 - **Ctrl+K:** Focus the search field
 - **Mouse back and forward buttons:** Move through folder history
 
-The search follows the current sort order and covers only the items loaded so far. In a large folder, scroll down to load more items first.
+The search follows the current sort order and covers only the items loaded so far. In a large folder, scroll down to load more items first. If the next items cannot be loaded, the end of the list says **Could not load more items**; click **Try again**.
 
 Mouse selection uses the same anchor. A click selects one item, **Ctrl+click** adds or removes an item, and **Shift+click** selects the items from the anchor to the clicked item.
 
 **Select with a rectangle:** drag on empty space in the list or grid to draw a selection rectangle; every item it touches is selected. In the list, the blank part of a row to the right of its name counts as empty space, so a rectangle can start there even in a full folder; dragging the name moves the item. Hold **Ctrl** (**Cmd** on a Mac) to flip the items the rectangle touches, or **Shift** to add them to the current selection. Moving past the top or bottom edge scrolls the list, faster the further the pointer goes, and the rectangle keeps selecting while it scrolls; the mouse wheel scrolls it too. Clicking empty space clears the selection.
 
-None of these keys act while you type in a text field such as search, or while a dialog or viewer is open.
+None of these keys act while you type in a text field such as search, or while a menu, dialog or viewer is open.
 
 ### File Operations
 
